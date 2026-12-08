@@ -6,13 +6,12 @@ import Link from "next/link";
 /**
  * Cookie consent banner implementing Google Consent Mode v2.
  *
- * Consent defaults to DENIED in the root layout before Google Analytics runs,
- * so no non-essential cookies are set until the visitor chooses here. Accepting
- * updates all four consent signals to "granted"; declining leaves them denied
+ * Consent (analytics_storage) defaults to DENIED in the root layout before
+ * Google Analytics runs, so no non-essential cookies are set until the visitor
+ * chooses here. Accepting grants analytics_storage; declining leaves it denied
  * (GA then sends only cookieless, privacy-preserving pings). The choice is
  * remembered in localStorage under "aewt_consent" and restored before the first
- * analytics hit on return visits (see layout.tsx). This satisfies UK GDPR/PECR
- * and the consent signalling AdSense requires for EEA/UK traffic.
+ * analytics hit on return visits (see layout.tsx). This satisfies UK GDPR/PECR.
  */
 const STORAGE_KEY = "aewt_consent";
 
@@ -34,10 +33,7 @@ function applyConsent(value: Consent) {
       window.dataLayer!.push(arguments);
     }
     gtag("consent", "update", {
-      ad_storage: value,
       analytics_storage: value,
-      ad_user_data: value,
-      ad_personalization: value,
     });
   } catch {
     /* no-op: analytics simply stays off */
@@ -85,9 +81,8 @@ export function CookieConsent() {
       <div className="mx-auto max-w-4xl rounded-2xl border border-gray-200 bg-white shadow-lg p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-gray-600 leading-relaxed">
-            We use cookies to measure how the site is used and, where enabled, to
-            support advertising. You can accept or decline non-essential cookies.
-            See our{" "}
+            We use analytics cookies to measure how the site is used. You can
+            accept or decline non-essential cookies. See our{" "}
             <Link href="/cookie-policy" className="text-[#005EB8] hover:underline font-medium">
               cookie policy
             </Link>

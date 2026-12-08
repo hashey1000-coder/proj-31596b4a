@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { GUIDES } from "@/lib/guides";
-import LkzAd from "@/components/LkzAd";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -23,7 +22,6 @@ export default function GuidesPage() {
         </p>
       </div>
 
-      <LkzAd unit={1548} name="Top_leaderboard" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {GUIDES.map((guide) => (

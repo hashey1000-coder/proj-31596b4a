@@ -13,13 +13,10 @@ import { SearchBar } from "@/components/SearchBar";
 import { DemandHeatmap } from "@/components/DemandHeatmap";
 import { FAQ } from "@/components/FAQ";
 import { FAQ_ITEMS } from "@/lib/faq-data";
-import LkzAd from "@/components/LkzAd";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-
 
 function relativeTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -142,8 +139,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <LkzAd unit={1548} name="Top_leaderboard" container />
-
       {/* How It Works */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
@@ -250,8 +245,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <LkzAd unit={1549} name="in_content_1" container />
-
       {/* Longest Queues */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6">
@@ -319,8 +312,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      <LkzAd unit={1550} name="in_content_2" container />
 
       {/* Explore by Area */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -406,8 +397,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <LkzAd unit={1551} name="in_content_3" container />
 
       {/* Our Approach */}
       <section
