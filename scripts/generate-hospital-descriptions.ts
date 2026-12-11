@@ -68,7 +68,9 @@ function cleanHours(hours: string | null): string | null {
     .trim()
     .replace(/^open\s*:?\s*/i, "")
     .replace(/\.$/, "")
-    .trim();
+    .trim()
+    // Used mid-sentence: "operates every day, 8am to 8pm" (keep day names capitalised).
+    .replace(/^Every\b/, "every");
   return h || null;
 }
 function is24(h: string): boolean {
@@ -79,6 +81,15 @@ function main() {
   const hospitals = getAllHospitalsWithWaits();
   const withCoords = hospitals.filter((h) => h.lat != null && h.lng != null);
 
+  // Entries we list via a UTC feed whose hospital also has a full type-1
+  // emergency department on the same site (not separately listed). Without
+  // this, nearby units were told the nearest A&E was much further away.
+  const ED_ON_SITE = new Set(["qeqm-hospital-margate"]);
+  const hasEd = (o: { slug: string; type: string }) =>
+    kindOf(o.type) === "AE" || ED_ON_SITE.has(o.slug);
+  function isChildrens(o: { name: string }): boolean {
+    return /\bchildren'?s\b|\bsick children\b|\bpaediatric\b/i.test(o.name);
+  }
   function nearest(
     h: (typeof hospitals)[number],
     predicate: (o: (typeof hospitals)[number]) => boolean
@@ -86,6 +97,8 @@ function main() {
     let best: Near | null = null;
     for (const o of withCoords) {
       if (o.slug === h.slug || !predicate(o)) continue;
+      // Never point an adult department at a children-only ED.
+      if (isChildrens(o) && !isChildrens(h)) continue;
       const km = haversineDistance(h.lat!, h.lng!, o.lat!, o.lng!);
       if (!best || km < best.km) best = { name: o.name, city: o.city, km };
     }
@@ -97,6 +110,7 @@ function main() {
     return withCoords.filter(
       (o) =>
         o.slug !== h.slug &&
+        (isChildrens(h) || !isChildrens(o)) &&
         haversineDistance(h.lat!, h.lng!, o.lat!, o.lng!) <= km
     ).length;
   }
@@ -124,7 +138,7 @@ function main() {
       }
     }
     // Every variant already used elsewhere: disambiguate with the unique name.
-    let base = frames[start];
+    const base = frames[start];
     let cand = base.replace(/\.$/, ` (${name}).`);
     let n = 2;
     while (used.has(cand)) cand = base.replace(/\.$/, ` (${name}, ${n++}).`);
@@ -142,8 +156,9 @@ function main() {
     if (h.about_text && h.about_text.trim().length > 0) continue;
 
     const kind = kindOf(h.type);
-    const noun = typeNoun(h.type ? kind : "AE");
-    const a = art(kind);
+    const kids = isChildrens(h);
+    const noun = kids ? "children's emergency department" : typeNoun(h.type ? kind : "AE");
+    const a = kids ? "a" : art(kind);
     const name = h.name;
     const city = h.city;
     const region = h.region;
@@ -157,7 +172,7 @@ function main() {
             const k = kindOf(o.type);
             return k === "UTC" || k === "MIU";
           })
-        : nearest(h, (o) => kindOf(o.type) === "AE");
+        : nearest(h, (o) => hasEd(o));
     const within15 = countWithin(h, 15);
 
     const sentences: string[] = [];
@@ -179,8 +194,13 @@ function main() {
     sentences.push(uniqueSentence(openFrames, h.slug, "open", name));
 
     // --- Slot 2: what the department does (unique via name) ---
-    const explainFrames =
-      kind === "UTC"
+    const explainFrames = kids
+      ? [
+          `${name} treats children only; adults with an emergency need a general A&E instead.`,
+          `${name} is a dedicated paediatric emergency service, staffed and equipped for babies, children and young people rather than adults.`,
+          `Only children are seen at ${name}, which has paediatric-trained staff; check the trust's own page for the exact upper age limit.`,
+        ]
+      : kind === "UTC"
         ? [
             `As an urgent treatment centre, ${name} handles urgent but non-life-threatening problems — sprains, suspected minor fractures, cuts needing stitches, infections and minor burns — often faster than a major A&E.`,
             `${name} is built for urgent, walk-in care rather than emergencies, so minor breaks, wounds and feverish illness can usually be seen here promptly.`,
@@ -229,7 +249,23 @@ function main() {
       `${n.name}${n.city ? ` in ${n.city}` : ""} is the nearest alternative to ${name}, ${milesText(n.km)} away.`,
       `The nearest department to ${name} is ${n.name}${n.city ? ` in ${n.city}` : ""}, ${milesText(n.km)} away.`,
     ];
-    if (kind === "AE") {
+    if (kids) {
+      const adult = nearest(h, (o) => hasEd(o) && !isChildrens(o));
+      if (adult) {
+        const adIn = adult.city ? ` in ${adult.city}` : "";
+        sentences.push(
+          uniqueSentence(
+            [
+              `Adults should use the nearest general A&E, ${adult.name}${adIn}, ${milesText(adult.km)} from ${name}.`,
+              `The closest A&E for adults is ${adult.name}${adIn}, ${milesText(adult.km)} away.`,
+            ],
+            h.slug,
+            "near",
+            name
+          )
+        );
+      }
+    } else if (kind === "AE") {
       if (nearAltClose) {
         const altIn = nearAltClose.city ? ` in ${nearAltClose.city}` : "";
         sentences.push(
@@ -249,7 +285,16 @@ function main() {
       }
     } else {
       // UTC/MIU: point to the nearest full A&E for anything more serious.
-      if (nearAlt) {
+      if (ED_ON_SITE.has(h.slug)) {
+        sentences.push(
+          uniqueSentence(
+            [`For emergencies, the hospital also has a full A&E on the same site as ${name}'s urgent treatment centre.`],
+            h.slug,
+            "near",
+            name
+          )
+        );
+      } else if (nearAlt) {
         const altIn = nearAlt.city ? ` in ${nearAlt.city}` : "";
         sentences.push(
           uniqueSentence(

@@ -15,6 +15,7 @@ export const NHS_ENGLAND_TYPICAL_WAITS: Record<string, { avgWaitMinutes: number;
   "Epsom and St Helier University Hospitals NHS Trust": { avgWaitMinutes: 182, pctWithin4h: 66.1, period: "October 2026" },
   "Gloucestershire Hospitals NHS Foundation Trust": { avgWaitMinutes: 191, pctWithin4h: 62.5, period: "October 2026" },
   "Guy's and St Thomas' NHS Foundation Trust": { avgWaitMinutes: 192, pctWithin4h: 62.4, period: "October 2026" },
+  "Homerton Healthcare NHS Foundation Trust": { avgWaitMinutes: 150, pctWithin4h: 77.7, period: "October 2026" },
   "Imperial College Healthcare NHS Trust": { avgWaitMinutes: 212, pctWithin4h: 54.6, period: "October 2026" },
   "King's College Hospital NHS Foundation Trust": { avgWaitMinutes: 220, pctWithin4h: 51.7, period: "October 2026" },
   "Lancashire Teaching Hospitals NHS Foundation Trust": { avgWaitMinutes: 167, pctWithin4h: 71.5, period: "October 2026" },

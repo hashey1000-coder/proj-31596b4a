@@ -71,6 +71,8 @@ const id = () => crypto.randomUUID();
 const trusts = [
   { id: id(), name: "NHS Wales (via aeinfo.nhs.wales)", slug: "nhs-wales-via-aeinfo-nhs-wales", sourceUrl: "https://aeinfo.nhs.wales/", country: "Wales" },
   { id: id(), name: "Barts Health NHS Trust", slug: "barts-health-nhs-trust", sourceUrl: "https://www.bartshealth.nhs.uk/waiting-times-adult/", country: "England" },
+  { id: id(), name: "Homerton Healthcare NHS Foundation Trust", slug: "homerton-healthcare-nhs-foundation-trust", sourceUrl: "https://www.homerton.nhs.uk/", country: "England" },
+  { id: id(), name: "Central London Community Healthcare NHS Trust", slug: "central-london-community-healthcare-nhs-trust", sourceUrl: "https://clch.nhs.uk/", country: "England" },
   { id: id(), name: "University Hospitals Birmingham NHS Foundation Trust", slug: "university-hospitals-birmingham-nhs-foundation-trust", sourceUrl: "https://www.uhb.nhs.uk/patients-and-visitors/waiting-times.htm", country: "England" },
   { id: id(), name: "East Kent Hospitals University NHS Foundation Trust", slug: "east-kent-hospitals-university-nhs-foundation-trust", sourceUrl: "https://www.ekhuft.nhs.uk/patients-and-visitors/a-e/", country: "England" },
   { id: id(), name: "Lewisham and Greenwich NHS Trust", slug: "lewisham-and-greenwich-nhs-trust", sourceUrl: "https://www.lewishamandgreenwich.nhs.uk/", country: "England" },
@@ -330,13 +332,13 @@ const hospitals: HospitalSeed[] = [
 
   // UTCs (Urgent Treatment Centres)
   {
-    name: "Homerton Urgent Treatment Centre", slug: "homerton-urgent-treatment-centre", type: "UTC", city: "London", postcode: "E9 6SR", lat: 51.548, lng: -0.043, region: "London", country: "England", trustSlug: "barts-health-nhs-trust", openingHours: "Open: 8am - 10pm, 7 days a week", currentWait: 45, patientsWaiting: 8, totalPatients: 25,
+    name: "Homerton Urgent Treatment Centre", slug: "homerton-urgent-treatment-centre", type: "UTC", city: "London", postcode: "E9 6SR", lat: 51.548, lng: -0.043, region: "London", country: "England", trustSlug: "homerton-healthcare-nhs-foundation-trust", openingHours: "Open: 8am - 10pm, 7 days a week", currentWait: 45, patientsWaiting: 8, totalPatients: 25,
     aliases: "Homerton UTC, Homerton Walk-in",
     aboutText: "Homerton Urgent Treatment Centre provides walk-in care for non-life-threatening conditions such as minor injuries, sprains, minor burns, and infections. The centre is staffed by experienced clinicians and can handle a wide range of conditions that do not require a full A&E department. Patients are triaged on arrival and seen in order of clinical priority. The UTC can provide X-rays, blood tests, and minor procedures. If you are unsure whether you need A&E or a UTC, calling NHS 111 can help you decide. UTCs are typically much faster than A&E for minor conditions.",
     departments: ["Urgent Treatment Centre", "Minor Injuries", "X-ray", "Pharmacy"],
   },
   {
-    name: "Edgware Urgent Treatment Centre", slug: "edgware-urgent-treatment-centre", type: "UTC", city: "London", postcode: "HA8 0AD", lat: 51.613, lng: -0.275, region: "London", country: "England", trustSlug: "barts-health-nhs-trust", openingHours: "Open: 8am - 8pm, 7 days a week", currentWait: 30, patientsWaiting: 5, totalPatients: 18,
+    name: "Edgware Urgent Treatment Centre", slug: "edgware-urgent-treatment-centre", type: "UTC", city: "London", postcode: "HA8 0AD", lat: 51.613, lng: -0.275, region: "London", country: "England", trustSlug: "central-london-community-healthcare-nhs-trust", openingHours: "Open: 8am - 8pm, 7 days a week", currentWait: 30, patientsWaiting: 5, totalPatients: 18,
     aliases: "Edgware UTC, Edgware Walk-in Centre",
     aboutText: "Edgware Urgent Treatment Centre provides same-day care for urgent but non-life-threatening conditions. The centre handles conditions such as cuts, minor fractures, sprains, skin infections, and urinary tract infections. It is an alternative to A&E for conditions that need prompt attention but are not emergencies. The UTC is staffed by GPs and emergency nurse practitioners who can prescribe medication, order X-rays, and refer to hospital specialists if needed.",
     departments: ["Urgent Treatment Centre", "Minor Injuries", "X-ray"],

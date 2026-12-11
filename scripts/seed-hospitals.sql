@@ -62,29 +62,29 @@ INSERT OR IGNORE INTO trusts (id, name, slug, source_url, country) VALUES
 
 -- Sandwell and West Birmingham
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-mmuh', 'Midland Metropolitan University Hospital', 'midland-metropolitan-university-hospital', 'AE', 'England', 'West Midlands', 't-swbh', 52.498, -1.981, 'Smethwick', 'Open: 24 hours, 7 days a week'),
+  ('h-mmuh', 'Midland Metropolitan University Hospital', 'midland-metropolitan-university-hospital', 'AE', 'England', 'West Midlands', 't-swbh', 52.4911, -1.9497, 'Smethwick', 'Open: 24 hours, 7 days a week'),
   ('h-sandwell', 'Sandwell General Hospital', 'sandwell-general-hospital', 'AE', 'England', 'West Midlands', 't-swbh', 52.516, -2.009, 'West Bromwich', 'Open: 24 hours, 7 days a week');
 
 -- SaTH
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-rsh', 'Royal Shrewsbury Hospital', 'royal-shrewsbury-hospital', 'AE', 'England', 'West Midlands', 't-sath', 52.715, -2.771, 'Shrewsbury', 'Open: 24 hours, 7 days a week'),
+  ('h-rsh', 'Royal Shrewsbury Hospital', 'royal-shrewsbury-hospital', 'AE', 'England', 'West Midlands', 't-sath', 52.709, -2.7936, 'Shrewsbury', 'Open: 24 hours, 7 days a week'),
   ('h-prh', 'Princess Royal Hospital', 'princess-royal-hospital-telford', 'AE', 'England', 'West Midlands', 't-sath', 52.690, -2.494, 'Telford', 'Open: 24 hours, 7 days a week');
 
 -- Morecambe Bay
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-rli', 'Royal Lancaster Infirmary', 'royal-lancaster-infirmary', 'AE', 'England', 'North West', 't-uhmb', 54.050, -2.800, 'Lancaster', 'Open: 24 hours, 7 days a week'),
   ('h-fgh', 'Furness General Hospital', 'furness-general-hospital', 'AE', 'England', 'North West', 't-uhmb', 54.124, -3.207, 'Barrow-in-Furness', 'Open: 24 hours, 7 days a week'),
-  ('h-wgh', 'Westmorland General Hospital', 'westmorland-general-hospital', 'UTC', 'England', 'North West', 't-uhmb', 54.333, -2.745, 'Kendal', 'Open: 8am - 8pm, 7 days a week');
+  ('h-wgh', 'Westmorland General Hospital', 'westmorland-general-hospital', 'UTC', 'England', 'North West', 't-uhmb', 54.3066, -2.7325, 'Kendal', 'Open: 8am - 8pm, 7 days a week');
 
 -- UHNM
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-rsuh', 'Royal Stoke University Hospital', 'royal-stoke-university-hospital', 'AE', 'England', 'West Midlands', 't-uhnm', 52.987, -2.182, 'Stoke-on-Trent', 'Open: 24 hours, 7 days a week'),
+  ('h-rsuh', 'Royal Stoke University Hospital', 'royal-stoke-university-hospital', 'AE', 'England', 'West Midlands', 't-uhnm', 53.0029, -2.2129, 'Stoke-on-Trent', 'Open: 24 hours, 7 days a week'),
   ('h-county-stafford', 'County Hospital Stafford', 'county-hospital-stafford', 'AE', 'England', 'West Midlands', 't-uhnm', 52.810, -2.119, 'Stafford', 'Open: 24 hours, 7 days a week');
 
 -- Gloucestershire
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-grh', 'Gloucestershire Royal Hospital', 'gloucestershire-royal-hospital', 'AE', 'England', 'South West', 't-glos', 51.862, -2.231, 'Gloucester', 'Open: 24 hours, 7 days a week'),
-  ('h-cgh', 'Cheltenham General Hospital', 'cheltenham-general-hospital', 'AE', 'England', 'South West', 't-glos', 51.908, -2.058, 'Cheltenham', 'Open: 24 hours, 7 days a week');
+  ('h-cgh', 'Cheltenham General Hospital', 'cheltenham-general-hospital', 'AE', 'England', 'South West', 't-glos', 51.8931, -2.0722, 'Cheltenham', 'Open: 24 hours, 7 days a week');
 
 -- Milton Keynes
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -96,17 +96,17 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 
 -- Royal Cornwall
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-rch', 'Royal Cornwall Hospital', 'royal-cornwall-hospital', 'AE', 'England', 'South West', 't-rcht', 50.275, -5.053, 'Truro', 'Open: 24 hours, 7 days a week');
+  ('h-rch', 'Royal Cornwall Hospital', 'royal-cornwall-hospital', 'AE', 'England', 'South West', 't-rcht', 50.2669, -5.0932, 'Truro', 'Open: 24 hours, 7 days a week');
 
 -- Derby and Burton
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-rdc', 'Royal Derby Hospital', 'royal-derby-hospital', 'AE', 'England', 'Midlands', 't-uhdb', 52.902, -1.511, 'Derby', 'Open: 24 hours, 7 days a week'),
-  ('h-qhb', 'Queen''s Hospital Burton', 'queens-hospital-burton', 'AE', 'England', 'Midlands', 't-uhdb', 52.805, -1.636, 'Burton upon Trent', 'Open: 24 hours, 7 days a week');
+  ('h-qhb', 'Queen''s Hospital Burton', 'queens-hospital-burton', 'AE', 'England', 'Midlands', 't-uhdb', 52.8172, -1.6553, 'Burton upon Trent', 'Open: 24 hours, 7 days a week');
 
 -- Worcestershire
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-wrh', 'Worcestershire Royal Hospital', 'worcestershire-royal-hospital', 'AE', 'England', 'West Midlands', 't-worcs', 52.183, -2.174, 'Worcester', 'Open: 24 hours, 7 days a week'),
-  ('h-ahr', 'Alexandra Hospital Redditch', 'alexandra-hospital-redditch', 'AE', 'England', 'West Midlands', 't-worcs', 52.297, -1.932, 'Redditch', 'Open: 24 hours, 7 days a week');
+  ('h-ahr', 'Alexandra Hospital Redditch', 'alexandra-hospital-redditch', 'AE', 'England', 'West Midlands', 't-worcs', 52.2803, -1.9127, 'Redditch', 'Open: 24 hours, 7 days a week');
 
 -- Wye Valley
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -114,13 +114,13 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 
 -- Maidstone and Tunbridge Wells
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-twh', 'Tunbridge Wells Hospital', 'tunbridge-wells-hospital', 'AE', 'England', 'South East', 't-mtw', 51.145, 0.277, 'Tunbridge Wells', 'Open: 24 hours, 7 days a week');
+  ('h-twh', 'Tunbridge Wells Hospital', 'tunbridge-wells-hospital', 'AE', 'England', 'South East', 't-mtw', 51.1492, 0.3079, 'Tunbridge Wells', 'Open: 24 hours, 7 days a week');
 
 -- United Lincolnshire
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-lincoln', 'Lincoln County Hospital', 'lincoln-county-hospital', 'AE', 'England', 'East Midlands', 't-ulh', 53.226, -0.557, 'Lincoln', 'Open: 24 hours, 7 days a week'),
+  ('h-lincoln', 'Lincoln County Hospital', 'lincoln-county-hospital', 'AE', 'England', 'East Midlands', 't-ulh', 53.2336, -0.5187, 'Lincoln', 'Open: 24 hours, 7 days a week'),
   ('h-pilgrim', 'Pilgrim Hospital', 'pilgrim-hospital', 'AE', 'England', 'East Midlands', 't-ulh', 52.988, -0.029, 'Boston', 'Open: 24 hours, 7 days a week'),
-  ('h-grantham', 'Grantham and District Hospital', 'grantham-and-district-hospital', 'UTC', 'England', 'East Midlands', 't-ulh', 52.907, -0.643, 'Grantham', 'Open: 8am - 8pm, 7 days a week');
+  ('h-grantham', 'Grantham and District Hospital', 'grantham-and-district-hospital', 'UTC', 'England', 'East Midlands', 't-ulh', 52.9209, -0.6419, 'Grantham', 'Open: 8am - 8pm, 7 days a week');
 
 -- Imperial College Healthcare
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -134,7 +134,7 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 -- King's College
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-kch', 'King''s College Hospital', 'kings-college-hospital', 'AE', 'England', 'London', 't-kch', 51.468, -0.094, 'London', 'Open: 24 hours, 7 days a week'),
-  ('h-pruh', 'Princess Royal University Hospital', 'princess-royal-university-hospital', 'AE', 'England', 'London', 't-kch', 51.378, 0.023, 'Orpington', 'Open: 24 hours, 7 days a week');
+  ('h-pruh', 'Princess Royal University Hospital', 'princess-royal-university-hospital', 'AE', 'England', 'London', 't-kch', 51.3662, 0.0587, 'Orpington', 'Open: 24 hours, 7 days a week');
 
 -- Guy's and St Thomas'
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -177,7 +177,7 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 
 -- Newcastle upon Tyne Hospitals
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-freeman', 'Freeman Hospital', 'freeman-hospital', 'AE', 'England', 'North East', 't-nuth', 54.982, -1.593, 'Newcastle upon Tyne', 'Open: 24 hours, 7 days a week');
+  ('h-freeman', 'Freeman Hospital', 'freeman-hospital', 'AE', 'England', 'North East', 't-nuth', 55.0025, -1.5938, 'Newcastle upon Tyne', 'Open: 24 hours, 7 days a week');
 
 -- Norfolk and Norwich
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -185,7 +185,7 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 
 -- Nottingham University Hospitals
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-kingsmill', 'King''s Mill Hospital', 'kings-mill-hospital', 'AE', 'England', 'Midlands', 't-nuh', 53.116, -1.287, 'Mansfield', 'Open: 24 hours, 7 days a week');
+  ('h-kingsmill', 'King''s Mill Hospital', 'kings-mill-hospital', 'AE', 'England', 'Midlands', 't-nuh', 53.1346, -1.2336, 'Mansfield', 'Open: 24 hours, 7 days a week');
 
 -- Liverpool University Hospitals
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -205,11 +205,11 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 -- East Lancashire
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-rblackburn', 'Royal Blackburn Hospital', 'royal-blackburn-hospital', 'AE', 'England', 'North West', 't-elht', 53.739, -2.467, 'Blackburn', 'Open: 24 hours, 7 days a week'),
-  ('h-burnley', 'Burnley General Hospital', 'burnley-general-hospital', 'AE', 'England', 'North West', 't-elht', 53.786, -2.244, 'Burnley', 'Open: 24 hours, 7 days a week');
+  ('h-burnley', 'Burnley General Hospital', 'burnley-general-hospital', 'AE', 'England', 'North West', 't-elht', 53.8089, -2.2289, 'Burnley', 'Open: 24 hours, 7 days a week');
 
 -- Lancashire Teaching
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-rph', 'Royal Preston Hospital', 'royal-preston-hospital', 'AE', 'England', 'North West', 't-lthtr', 53.773, -2.706, 'Preston', 'Open: 24 hours, 7 days a week'),
+  ('h-rph', 'Royal Preston Hospital', 'royal-preston-hospital', 'AE', 'England', 'North West', 't-lthtr', 53.79, -2.7063, 'Preston', 'Open: 24 hours, 7 days a week'),
   ('h-chorley', 'Chorley and South Ribble Hospital', 'chorley-and-south-ribble-hospital', 'AE', 'England', 'North West', 't-lthtr', 53.654, -2.617, 'Chorley', 'Open: 24 hours, 7 days a week');
 
 -- Northampton
@@ -235,11 +235,11 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 -- North Cumbria (missing hospitals from existing trust)
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-cumberland', 'Cumberland Infirmary', 'cumberland-infirmary', 'AE', 'England', 'North West', (SELECT id FROM trusts WHERE slug = 'north-cumbria-integrated-care-nhs-foundation-trust'), 54.894, -2.944, 'Carlisle', 'Open: 24 hours, 7 days a week'),
-  ('h-westcumberland', 'West Cumberland Hospital', 'west-cumberland-hospital', 'AE', 'England', 'North West', (SELECT id FROM trusts WHERE slug = 'north-cumbria-integrated-care-nhs-foundation-trust'), 54.554, -3.568, 'Whitehaven', 'Open: 24 hours, 7 days a week');
+  ('h-westcumberland', 'West Cumberland Hospital', 'west-cumberland-hospital', 'AE', 'England', 'North West', (SELECT id FROM trusts WHERE slug = 'north-cumbria-integrated-care-nhs-foundation-trust'), 54.5292, -3.5616, 'Whitehaven', 'Open: 24 hours, 7 days a week');
 
 -- Mid Cheshire (missing hospital)
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-leighton', 'Leighton Hospital', 'leighton-hospital', 'AE', 'England', 'North West', (SELECT id FROM trusts WHERE slug = 'mid-cheshire-hospitals-nhs-foundation-trust'), 53.099, -2.467, 'Crewe', 'Open: 24 hours, 7 days a week');
+  ('h-leighton', 'Leighton Hospital', 'leighton-hospital', 'AE', 'England', 'North West', (SELECT id FROM trusts WHERE slug = 'mid-cheshire-hospitals-nhs-foundation-trust'), 53.1192, -2.4762, 'Crewe', 'Open: 24 hours, 7 days a week');
 
 -- Warrington (missing hospital)
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -248,7 +248,7 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 
 -- Torbay (missing hospital from existing trust)
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
-  ('h-torbay', 'Torbay Hospital', 'torbay-hospital', 'AE', 'England', 'South West', (SELECT id FROM trusts WHERE slug = 'torbay-and-south-devon-nhs-foundation-trust'), 50.472, -3.543, 'Torquay', 'Open: 24 hours, 7 days a week');
+  ('h-torbay', 'Torbay Hospital', 'torbay-hospital', 'AE', 'England', 'South West', (SELECT id FROM trusts WHERE slug = 'torbay-and-south-devon-nhs-foundation-trust'), 50.4817, -3.554, 'Torquay', 'Open: 24 hours, 7 days a week');
 
 -- UHCW (missing hospital from existing trust)
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
@@ -263,31 +263,31 @@ INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id
 -- ============================================================
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-rie', 'Royal Infirmary of Edinburgh', 'royal-infirmary-of-edinburgh', 'AE', 'Scotland', 'Scotland', 't-nhs-lothian', 55.921, -3.134, 'Edinburgh', 'Open: 24 hours, 7 days a week'),
-  ('h-wgh-edinburgh', 'Western General Hospital Edinburgh', 'western-general-hospital-edinburgh', 'AE', 'Scotland', 'Scotland', 't-nhs-lothian', 55.962, -3.236, 'Edinburgh', 'Open: 24 hours, 7 days a week'),
+  ('h-wgh-edinburgh', 'Western General Hospital Edinburgh', 'western-general-hospital-edinburgh', 'MIU', 'Scotland', 'Scotland', 't-nhs-lothian', 55.962, -3.236, 'Edinburgh', 'Open: Every day, 8am to 8:30pm, by appointment via 111.'),
   ('h-stj-livingston', 'St John''s Hospital', 'st-johns-hospital-livingston', 'AE', 'Scotland', 'Scotland', 't-nhs-lothian', 55.898, -3.503, 'Livingston', 'Open: 24 hours, 7 days a week'),
   ('h-qeuh', 'Queen Elizabeth University Hospital', 'queen-elizabeth-university-hospital-glasgow', 'AE', 'Scotland', 'Scotland', 't-nhs-gg', 55.862, -4.341, 'Glasgow', 'Open: 24 hours, 7 days a week'),
   ('h-gri', 'Glasgow Royal Infirmary', 'glasgow-royal-infirmary', 'AE', 'Scotland', 'Scotland', 't-nhs-gg', 55.865, -4.233, 'Glasgow', 'Open: 24 hours, 7 days a week'),
-  ('h-rahi', 'Royal Alexandra Hospital', 'royal-alexandra-hospital-paisley', 'AE', 'Scotland', 'Scotland', 't-nhs-gg', 55.837, -4.403, 'Paisley', 'Open: 24 hours, 7 days a week'),
+  ('h-rahi', 'Royal Alexandra Hospital', 'royal-alexandra-hospital-paisley', 'AE', 'Scotland', 'Scotland', 't-nhs-gg', 55.8352, -4.4362, 'Paisley', 'Open: 24 hours, 7 days a week'),
   ('h-ari', 'Aberdeen Royal Infirmary', 'aberdeen-royal-infirmary', 'AE', 'Scotland', 'Scotland', 't-nhs-grampian', 57.152, -2.132, 'Aberdeen', 'Open: 24 hours, 7 days a week'),
   ('h-dri', 'Dr Gray''s Hospital', 'dr-grays-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-grampian', 57.653, -3.317, 'Elgin', 'Open: 24 hours, 7 days a week'),
-  ('h-ninewells', 'Ninewells Hospital', 'ninewells-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-tayside', 56.457, -2.982, 'Dundee', 'Open: 24 hours, 7 days a week'),
+  ('h-ninewells', 'Ninewells Hospital', 'ninewells-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-tayside', 56.4636, -3.038, 'Dundee', 'Open: 24 hours, 7 days a week'),
   ('h-pri-perth', 'Perth Royal Infirmary', 'perth-royal-infirmary', 'AE', 'Scotland', 'Scotland', 't-nhs-tayside', 56.401, -3.442, 'Perth', 'Open: 24 hours, 7 days a week'),
-  ('h-hairmyres', 'Hairmyres Hospital', 'hairmyres-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-lanarkshire', 55.763, -4.182, 'East Kilbride', 'Open: 24 hours, 7 days a week'),
+  ('h-hairmyres', 'Hairmyres Hospital', 'hairmyres-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-lanarkshire', 55.7589, -4.2225, 'East Kilbride', 'Open: 24 hours, 7 days a week'),
   ('h-wishaw', 'University Hospital Wishaw', 'university-hospital-wishaw', 'AE', 'Scotland', 'Scotland', 't-nhs-lanarkshire', 55.774, -3.928, 'Wishaw', 'Open: 24 hours, 7 days a week'),
-  ('h-monklands', 'University Hospital Monklands', 'university-hospital-monklands', 'AE', 'Scotland', 'Scotland', 't-nhs-lanarkshire', 55.863, -3.977, 'Airdrie', 'Open: 24 hours, 7 days a week'),
-  ('h-victoria-kirkcaldy', 'Victoria Hospital Kirkcaldy', 'victoria-hospital-kirkcaldy', 'AE', 'Scotland', 'Scotland', 't-nhs-fife', 56.107, -3.149, 'Kirkcaldy', 'Open: 24 hours, 7 days a week'),
+  ('h-monklands', 'University Hospital Monklands', 'university-hospital-monklands', 'AE', 'Scotland', 'Scotland', 't-nhs-lanarkshire', 55.8662, -4.0004, 'Airdrie', 'Open: 24 hours, 7 days a week'),
+  ('h-victoria-kirkcaldy', 'Victoria Hospital Kirkcaldy', 'victoria-hospital-kirkcaldy', 'AE', 'Scotland', 'Scotland', 't-nhs-fife', 56.1246, -3.1593, 'Kirkcaldy', 'Open: 24 hours, 7 days a week'),
   ('h-raigmore', 'Raigmore Hospital', 'raigmore-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-highland', 57.468, -4.215, 'Inverness', 'Open: 24 hours, 7 days a week'),
-  ('h-crosshouse', 'University Hospital Crosshouse', 'university-hospital-crosshouse', 'AE', 'Scotland', 'Scotland', 't-nhs-ayrshire', 55.626, -4.554, 'Kilmarnock', 'Open: 24 hours, 7 days a week'),
-  ('h-ayr', 'University Hospital Ayr', 'university-hospital-ayr', 'AE', 'Scotland', 'Scotland', 't-nhs-ayrshire', 55.454, -4.631, 'Ayr', 'Open: 24 hours, 7 days a week'),
-  ('h-dgri', 'Dumfries and Galloway Royal Infirmary', 'dumfries-and-galloway-royal-infirmary', 'AE', 'Scotland', 'Scotland', 't-nhs-dumfries', 55.068, -3.597, 'Dumfries', 'Open: 24 hours, 7 days a week'),
-  ('h-bgh', 'Borders General Hospital', 'borders-general-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-borders', 55.583, -2.786, 'Melrose', 'Open: 24 hours, 7 days a week');
+  ('h-crosshouse', 'University Hospital Crosshouse', 'university-hospital-crosshouse', 'AE', 'Scotland', 'Scotland', 't-nhs-ayrshire', 55.6138, -4.5399, 'Kilmarnock', 'Open: 24 hours, 7 days a week'),
+  ('h-ayr', 'University Hospital Ayr', 'university-hospital-ayr', 'AE', 'Scotland', 'Scotland', 't-nhs-ayrshire', 55.4307, -4.5982, 'Ayr', 'Open: 24 hours, 7 days a week'),
+  ('h-dgri', 'Dumfries and Galloway Royal Infirmary', 'dumfries-and-galloway-royal-infirmary', 'AE', 'Scotland', 'Scotland', 't-nhs-dumfries', 55.0585, -3.6593, 'Dumfries', 'Open: 24 hours, 7 days a week'),
+  ('h-bgh', 'Borders General Hospital', 'borders-general-hospital', 'AE', 'Scotland', 'Scotland', 't-nhs-borders', 55.5953, -2.7433, 'Melrose', 'Open: 24 hours, 7 days a week');
 
 -- ============================================================
 -- ADDITIONAL NI HOSPITALS (from NI scraper coords)
 -- ============================================================
 INSERT OR IGNORE INTO hospitals (id, name, slug, type, country, region, trust_id, lat, lng, city, opening_hours) VALUES
   ('h-altnagelvin', 'Altnagelvin Area Hospital', 'altnagelvin-area-hospital', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 55.005, -7.299, 'Derry', 'Open: 24 hours, 7 days a week'),
-  ('h-antrim', 'Antrim Area Hospital', 'antrim-area-hospital', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 54.728, -6.229, 'Antrim', 'Open: 24 hours, 7 days a week'),
+  ('h-antrim', 'Antrim Area Hospital', 'antrim-area-hospital', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 54.7325, -6.1887, 'Antrim', 'Open: 24 hours, 7 days a week'),
   ('h-mater', 'Mater Hospital Belfast', 'mater-hospital-belfast', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 54.607, -5.940, 'Belfast', 'Open: 24 hours, 7 days a week'),
   ('h-daisyhill', 'Daisy Hill Hospital', 'daisy-hill-hospital-newry', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 54.181, -6.344, 'Newry', 'Open: 24 hours, 7 days a week'),
   ('h-causeway', 'Causeway Hospital', 'causeway-hospital-coleraine', 'AE', 'Northern Ireland', 'Northern Ireland', (SELECT id FROM trusts WHERE slug = 'hsc-northern-ireland'), 55.136, -6.681, 'Coleraine', 'Open: 24 hours, 7 days a week'),

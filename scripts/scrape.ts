@@ -38,20 +38,120 @@ async function main() {
   }
 
   // One-off data corrections for rows already persisted in the live DB.
-  const CORRECTIONS: { slug: string; column: "city" | "region" | "lat" | "lng"; value: string | number }[] = [
+  const CORRECTIONS: { slug: string; column: "city" | "region" | "lat" | "lng" | "type" | "opening_hours"; value: string | number }[] = [
     { slug: "herne-bay-utc", column: "city", value: "Herne Bay" }, // city was missing
     { slug: "tunbridge-wells-hospital", column: "region", value: "Kent" }, // was "South East", inconsistent with other Kent units
     // Queen Victoria Memorial Hospital, King Edward Avenue, Herne Bay CT6 6EB —
     // without coordinates the unit is invisible to near-me and nearby lists.
     { slug: "herne-bay-utc", column: "lat", value: 51.3688 },
     { slug: "herne-bay-utc", column: "lng", value: 1.1315 },
+    // Western General has had no A&E since emergency care moved to the Royal
+    // Infirmary; it runs a Minor Injuries Unit, 08:00–20:30, accessed by calling
+    // 111 for an appointment (NHS Lothian). It was mislabelled as a 24/7 A&E.
+    { slug: "western-general-hospital-edinburgh", column: "type", value: "MIU" },
+    { slug: "western-general-hospital-edinburgh", column: "opening_hours", value: "Open: Every day, 8am to 8:30pm, by appointment via 111." },
   ];
+  // Trust re-attribution. Homerton UTC (Homerton Healthcare) and Edgware UTC
+  // (Central London Community Healthcare, per CQC) were seeded under Barts
+  // Health, so their pages credited Barts and showed Barts' trust-level
+  // typical wait as their own.
+  const TRUST_FIXES: { slug: string; trust: { id: string; name: string; slug: string; url: string } }[] = [
+    { slug: "homerton-urgent-treatment-centre", trust: { id: "t-homerton-healthcare", name: "Homerton Healthcare NHS Foundation Trust", slug: "homerton-healthcare-nhs-foundation-trust", url: "https://www.homerton.nhs.uk/" } },
+    { slug: "edgware-urgent-treatment-centre", trust: { id: "t-clch", name: "Central London Community Healthcare NHS Trust", slug: "central-london-community-healthcare-nhs-trust", url: "https://clch.nhs.uk/" } },
+  ];
+  for (const f of TRUST_FIXES) {
+    db.prepare("INSERT OR IGNORE INTO trusts (id, name, slug, source_url, country) VALUES (?, ?, ?, ?, 'England')").run(f.trust.id, f.trust.name, f.trust.slug, f.trust.url);
+    const trust = db.prepare("SELECT id FROM trusts WHERE slug = ?").get(f.trust.slug) as { id: string };
+    const res = db.prepare("UPDATE hospitals SET trust_id = ?, updated_at = datetime('now') WHERE slug = ? AND trust_id != ?").run(trust.id, f.slug, trust.id);
+    if (res.changes > 0) console.log(`  Re-attributed ${f.slug} → ${f.trust.name}`);
+  }
+
+  // Coordinate corrections, audited Dec 2026 against OpenStreetMap hospital
+  // footprints (name + street address matched) and postcodes.io for the
+  // official postcode where OSM had no match. Some seeds were 5–73 km out
+  // (South Tyrone was plotted in Downpatrick), which broke near-me ordering,
+  // the map and every "nearest department" distance.
+  const COORDINATE_FIXES: Record<string, [number, number]> = {
+    "alexandra-hospital-redditch": [52.2803, -1.9127],
+    "antrim-area-hospital": [54.7325, -6.1887],
+    "borders-general-hospital": [55.5953, -2.7433],
+    "burnley-general-hospital": [53.8089, -2.2289],
+    "causeway-area-hospital": [55.1245, -6.6538],
+    "cheltenham-general-hospital": [51.8931, -2.0722],
+    "craigavon-area-hospital": [54.4344, -6.411],
+    "cumberland-centre-utc": [50.3727, -4.1534],
+    "cumberland-infirmary-carlisle": [54.896, -2.9557],
+    "dumfries-and-galloway-royal-infirmary": [55.0585, -3.6593],
+    "forth-valley-royal-hospital": [56.0258, -3.8477],
+    "freeman-hospital": [55.0025, -1.5938],
+    "glangwili-general-hospital": [51.8681, -4.2835],
+    "grantham-and-district-hospital": [52.9209, -0.6419],
+    "hairmyres-hospital": [55.7589, -4.2225],
+    "kent-and-canterbury-hospital": [51.2659, 1.0872],
+    "kings-mill-hospital": [53.1346, -1.2336],
+    "lagan-valley-hospital": [54.5052, -6.045],
+    "leighton-hospital": [53.1192, -2.4762],
+    "lincoln-county-hospital": [53.2336, -0.5187],
+    "maidstone-hospital": [51.2749, 0.4849],
+    "mid-ulster-hospital": [54.7617, -6.6139],
+    "midland-metropolitan-university-hospital": [52.4911, -1.9497],
+    "newton-abbot-community-hospital": [50.5392, -3.6122],
+    "ninewells-hospital": [56.4636, -3.038],
+    "prince-charles-hospital": [51.7634, -3.3855],
+    "princess-royal-hospital": [52.7124, -2.5119],
+    "princess-royal-university-hospital": [51.3662, 0.0587],
+    "queen-elizabeth-hospital-woolwich": [51.4777, 0.0498],
+    "queens-hospital-burton": [52.8172, -1.6553],
+    "royal-alexandra-hospital-paisley": [55.8352, -4.4362],
+    "royal-children-s-hospital": [54.5942, -5.954],
+    "royal-cornwall-hospital": [50.2669, -5.0932],
+    "royal-preston-hospital": [53.79, -2.7063],
+    "royal-shrewsbury-hospital": [52.709, -2.7936],
+    "royal-stoke-university-hospital": [53.0029, -2.2129],
+    "royal-victoria-hospital": [54.5948, -5.9549],
+    "south-tyrone-hospital": [54.5101, -6.7694],
+    "south-west-acute-hospital": [54.3666, -7.6379],
+    "the-grange-university-hospital": [51.6484, -2.9974],
+    "torbay-hospital": [50.4817, -3.554],
+    "tunbridge-wells-hospital": [51.1492, 0.3079],
+    "university-hospital-ayr": [55.4307, -4.5982],
+    "university-hospital-crosshouse": [55.6138, -4.5399],
+    "university-hospital-monklands": [55.8662, -4.0004],
+    "victoria-hospital-deal": [51.2194, 1.3895],
+    "victoria-hospital-kirkcaldy": [56.1246, -3.1593],
+    "west-cumberland-hospital": [54.5292, -3.5616],
+    "westmorland-general-hospital": [54.3066, -2.7325],
+    "william-harvey-hospital": [51.1418, 0.9163],
+    "ysbyty-gwynedd": [53.2087, -4.1601],
+  };
+  const fixCoords = db.prepare(
+    "UPDATE hospitals SET lat = ?, lng = ?, updated_at = datetime('now') WHERE slug = ? AND (lat IS NULL OR lng IS NULL OR abs(lat - ?) > 0.0005 OR abs(lng - ?) > 0.0005)"
+  );
+  let coordFixes = 0;
+  for (const [slug, [lat, lng]] of Object.entries(COORDINATE_FIXES)) {
+    coordFixes += fixCoords.run(lat, lng, slug, lat, lng).changes;
+  }
+  if (coordFixes > 0) console.log(`  Corrected coordinates for ${coordFixes} hospitals`);
+
   for (const c of CORRECTIONS) {
     const res = db
       .prepare(`UPDATE hospitals SET ${c.column} = ?, updated_at = datetime('now') WHERE slug = ? AND (${c.column} IS NULL OR ${c.column} != ?)`)
       .run(c.value, c.slug, c.value);
     if (res.changes > 0) console.log(`  Corrected ${c.slug}.${c.column} → ${c.value}`);
   }
+
+  // Earlier scraper versions stored one-off notices ("Open: Reopening at 5.",
+  // "Open: Closing at 7pm on Monday 16 November.") as permanent opening hours.
+  // Clear them; the scraper now refills from the unit's regular hours.
+  const clearedHours = db
+    .prepare(
+      `UPDATE hospitals SET opening_hours = NULL, updated_at = datetime('now')
+       WHERE opening_hours LIKE 'Open: Reopening%' OR opening_hours LIKE 'Open: Re-opening%'
+          OR opening_hours LIKE 'Open: Closing%' OR opening_hours LIKE 'Open: Closed%'
+          OR opening_hours LIKE 'Open: Temporarily%' OR opening_hours LIKE 'Open: Currently%'`
+    )
+    .run();
+  if (clearedHours.changes > 0) console.log(`  Cleared ${clearedHours.changes} transient opening-hours notices`);
 
   const results = await runAllScrapers();
 

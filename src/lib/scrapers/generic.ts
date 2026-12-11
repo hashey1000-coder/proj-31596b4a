@@ -347,6 +347,30 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
   return results;
 }
 
+/**
+ * Pull a unit's *regular* opening hours from a flattened block such as
+ * Cornwall's "Open: Every day, 8am to 8pm. Walk in or…". When the source
+ * leads with a one-off notice ("Open: Reopening at 5.30pm today. Usually open
+ * every day, 8am to 8pm."), use the "Usually open" clause instead: notices
+ * were being stored as permanent hours (and cut off at "5." by the period in
+ * "5.30pm"). Returns null rather than storing a notice.
+ */
+export function extractRegularHours(flat: string): string | null {
+  // A period only ends the clause when followed by whitespace/end, so times
+  // like "5.30pm" survive.
+  const clause = (s: string) => s.match(/^(.{3,120}?)\.(?=\s|$)/)?.[1].trim() ?? null;
+  const usually = flat.match(/\bUsually open\s+(.*)$/i);
+  if (usually) {
+    const c = clause(usually[1]);
+    if (c) return `Open: ${c.charAt(0).toUpperCase()}${c.slice(1)}.`;
+  }
+  const open = flat.match(/\bOpen:\s*(.*)$/);
+  if (!open) return null;
+  const c = clause(open[1]);
+  if (!c || /^(reopening|re-opening|closing|closed|temporarily|currently)\b/i.test(c)) return null;
+  return `Open: ${c}.`;
+}
+
 export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime[] {
   const $ = cheerio.load(body);
   const results: ParsedWaitTime[] = [];
@@ -377,11 +401,23 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
         if (!normText.includes(norm(mapping.siteKey))) continue;
         const waitMinutes = parseWaitText(text);
         if (waitMinutes === null) continue;
-        // Ignore "closed" mentions inside X-ray schedule notes — the Cornwall MIU pages
-        // list X-ray hours like "Closed X-Ray:" or "Open X-Ray: Closed on Sunday", which
-        // are not the unit's own status. Only skip on a genuine unit closure/reopening.
-        const statusText = text.replace(/(?:open|closed)\s*x-?ray:[^.]*\.?/gi, " ");
-        const closed = /\bcurrently closed\b|\breopening on\b|\bclosed\b/i.test(statusText);
+        // Prefer an explicit status badge when the source publishes one.
+        // Cornwall renders <span class="MIUWaits_Status_Open|MIUWaits_Status_Closed">
+        // per unit; flattened, its text runs straight into the next "X-Ray:"
+        // heading ("Closed X-Ray: …"). The old text heuristic mistook that for
+        // X-ray wording and stripped it, so CLOSED units were published as live
+        // 0-minute waits. Only fall back to the text heuristic when there's no
+        // single unambiguous badge in this container.
+        const badge = $(el).find('[class*="Status_Closed"], [class*="Status_Open"]');
+        let closed: boolean;
+        if (badge.length === 1) {
+          closed = /Status_Closed/.test(badge.attr("class") || "");
+        } else {
+          // Ignore "closed" mentions inside X-ray schedule notes, which are not
+          // the unit's own status.
+          const statusText = text.replace(/(?:open|closed)\s*x-?ray:[^.]*\.?/gi, " ");
+          closed = /\bcurrently closed\b|\breopening on\b|\bclosed\b/i.test(statusText);
+        }
         candidates.push({
           text, slug: mapping.slug, name: mapping.name,
           wait: waitMinutes, type: mapping.type, len: textLen, closed,
@@ -405,11 +441,25 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
     // Skip children's dept if an adult candidate exists for the same slug
     if (isChildrens(c.text) && candidates.some(o => o.slug === c.slug && !isChildrens(o.text) && o.wait !== null)) continue;
     seen.add(c.slug);
-    if (c.closed) continue;
     // Capture opening hours when the source publishes them alongside the wait
     // (Cornwall's blocks read "Open: Every day, 8am to 8pm. Walk in or…").
     const flat = c.text.replace(/\s+/g, " ");
-    const openMatch = flat.match(/Open:\s*([^.]{3,100}\.)/);
+    const openingHours = extractRegularHours(flat);
+    if (c.closed) {
+      // Record an explicit "no wait" reading rather than skipping: skipping
+      // left the last reading from while the unit was open showing as "live"
+      // for up to two hours after it closed.
+      results.push({
+        hospitalSlug: c.slug,
+        hospitalName: c.name,
+        waitMinutes: null,
+        patientsWaiting: null,
+        totalPatients: null,
+        type: c.type,
+        openingHours,
+      });
+      continue;
+    }
     // Patient counts, when published in the same block (Plymouth, PAH, Torbay
     // all do) — previously dropped, leaving "—" on pages whose sources
     // publish the numbers.
@@ -423,7 +473,7 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
       patientsWaiting: waitingMatch ? parseInt(waitingMatch[1]) : null,
       totalPatients: totalMatch ? parseInt(totalMatch[1]) : null,
       type: c.type,
-      openingHours: openMatch ? `Open: ${openMatch[1].trim()}` : null,
+      openingHours,
     });
   }
 
