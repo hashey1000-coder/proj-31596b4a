@@ -30,6 +30,24 @@ function toRad(deg: number): number {
   return (deg * Math.PI) / 180;
 }
 
+/**
+ * Absolute UK clock time for a reading, e.g. "8:37pm, 11 Dec". Pages are
+ * statically exported, so relative phrases ("just now", "5 min ago") were
+ * frozen at build time and went stale for every visitor after that. SQLite
+ * timestamps are UTC without a zone marker, so treat them as UTC explicitly.
+ */
+export function formatUkTime(dateStr: string): string {
+  const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(dateStr) ? dateStr : dateStr.replace(" ", "T") + "Z";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const time = d
+    .toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "numeric", minute: "2-digit", hour12: true })
+    .replace(/\s/g, "")
+    .toLowerCase();
+  const day = d.toLocaleDateString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short" });
+  return `${time}, ${day}`;
+}
+
 export function formatWaitTime(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const hrs = Math.floor(minutes / 60);

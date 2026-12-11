@@ -143,7 +143,10 @@ async function fetchWales(out: Record<string, Entry>) {
 function fetchEngland(out: Record<string, Entry>, db: Database.Database) {
   const hospitals = db
     .prepare(
-      "SELECT h.slug, t.name trust_name FROM hospitals h JOIN trusts t ON t.id = h.trust_id WHERE h.country = 'England'"
+      // A&Es only: NHS England publishes trust-level figures dominated by
+      // the main ED, so applying them to a trust's UTCs/MIUs showed e.g.
+      // Kingsbridge MIU (live waits in single-digit minutes) as "typically 260".
+      "SELECT h.slug, t.name trust_name FROM hospitals h JOIN trusts t ON t.id = h.trust_id WHERE h.country = 'England' AND h.type = 'AE'"
     )
     .all() as { slug: string; trust_name: string }[];
   let n = 0;

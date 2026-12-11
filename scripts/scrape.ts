@@ -66,6 +66,51 @@ async function main() {
     if (res.changes > 0) console.log(`  Re-attributed ${f.slug} → ${f.trust.name}`);
   }
 
+  // Kent: the Kent & Medway feed publishes UTC waits ("Ashford UTC, William
+  // Harvey Hospital"), but those readings were filed against the hospitals'
+  // A&E pages, so e.g. William Harvey's A&E showed a 19-minute UTC wait.
+  // Give each co-located UTC its own entry (the feed now maps to these slugs),
+  // keep the main page as the A&E, and drop the UTC readings stored on it.
+  const kentTrust = db.prepare("SELECT id FROM trusts WHERE slug = 'kent-and-medway-utcs'").get() as { id: string } | undefined;
+  const KENT_SPLIT = [
+    { ae: "william-harvey-hospital", utc: "william-harvey-hospital-utc", name: "William Harvey Hospital UTC" },
+    { ae: "maidstone-hospital", utc: "maidstone-hospital-utc", name: "Maidstone Hospital UTC" },
+    { ae: "tunbridge-wells-hospital", utc: "tunbridge-wells-hospital-utc", name: "Tunbridge Wells Hospital UTC" },
+    { ae: "qeqm-hospital-margate", utc: "qeqm-hospital-margate-utc", name: "QEQM Hospital Margate UTC" },
+  ];
+  for (const k of KENT_SPLIT) {
+    const parent = db.prepare("SELECT id, city, region, country, lat, lng FROM hospitals WHERE slug = ?").get(k.ae) as
+      | { id: string; city: string | null; region: string; country: string; lat: number | null; lng: number | null }
+      | undefined;
+    if (!parent || !kentTrust) continue;
+    const ins = db
+      .prepare(
+        "INSERT OR IGNORE INTO hospitals (id, name, slug, type, city, region, country, lat, lng, trust_id) VALUES (?, ?, ?, 'UTC', ?, ?, ?, ?, ?, ?)"
+      )
+      .run(`h-${k.utc}`, k.name, k.utc, parent.city, parent.region, parent.country, parent.lat, parent.lng, kentTrust.id);
+    if (ins.changes > 0) console.log(`  Added ${k.utc}`);
+    const purged = db.prepare("DELETE FROM wait_readings WHERE hospital_id = ?").run(parent.id);
+    if (purged.changes > 0) console.log(`  Removed ${purged.changes} UTC readings filed against ${k.ae}`);
+  }
+  // QEQM's main entry was typed UTC under the feed's pseudo-trust; it is the
+  // East Kent A&E (24/7 type-1 ED), which its own page text already described.
+  const eastKent = db.prepare("SELECT id FROM trusts WHERE slug = 'east-kent-hospitals-university-nhs-foundation-trust'").get() as { id: string } | undefined;
+  if (eastKent) {
+    const q = db
+      .prepare(
+        "UPDATE hospitals SET type = 'AE', trust_id = ?, opening_hours = 'Open: 24 hours, 7 days a week', updated_at = datetime('now') WHERE slug = 'qeqm-hospital-margate' AND (type != 'AE' OR trust_id != ?)"
+      )
+      .run(eastKent.id, eastKent.id);
+    if (q.changes > 0) console.log("  Corrected qeqm-hospital-margate → A&E (East Kent)");
+  }
+  // Maidstone Hospital is run by Maidstone and Tunbridge Wells NHS Trust (as
+  // its own description says), not East Kent.
+  const mtw = db.prepare("SELECT id FROM trusts WHERE slug = 'maidstone-and-tunbridge-wells-nhs-trust'").get() as { id: string } | undefined;
+  if (mtw) {
+    const m = db.prepare("UPDATE hospitals SET trust_id = ?, updated_at = datetime('now') WHERE slug = 'maidstone-hospital' AND trust_id != ?").run(mtw.id, mtw.id);
+    if (m.changes > 0) console.log("  Re-attributed maidstone-hospital → Maidstone and Tunbridge Wells NHS Trust");
+  }
+
   // Coordinate corrections, audited Dec 2026 against OpenStreetMap hospital
   // footprints (name + street address matched) and postcodes.io for the
   // official postcode where OSM had no match. Some seeds were 5–73 km out

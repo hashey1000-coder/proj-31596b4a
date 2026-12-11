@@ -32,6 +32,6 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "How reliable are the wait-time figures on this site?",
     answer:
-      "It depends on the underlying source. Trusts that run a live dashboard (refreshing every 10–15 minutes) produce figures that are usually accurate within a quarter of an hour. Where only a monthly statistical release is available, the number shown is the latest published average — useful for comparison but not a guarantee of today's wait. The label beside each figure tells you which category it falls into.",
+      "It depends on the underlying source. Trusts that run a live dashboard typically refresh it every 10–15 minutes, and we collect from each one every 30 minutes, so a live figure is usually under about 45 minutes old — check the timestamp beside it. Where only a monthly statistical release is available, the number shown is the latest published average — useful for comparison but not a guarantee of today's wait. The label beside each figure tells you which category it falls into.",
   },
 ];

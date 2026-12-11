@@ -55,6 +55,17 @@ export async function scrapeSource(config: SourceConfig): Promise<{
 
     if (parsed.length === 0) {
       errors.push("No wait times found in response");
+    } else {
+      // Some feeds drop a unit entirely while it's closed (Kent lists neither
+      // Folkestone nor Deal overnight). Skipping it left the last daytime
+      // reading showing as "live" for up to two hours, so when the feed
+      // otherwise parsed fine, record an explicit "no wait" for any configured
+      // unit it no longer lists.
+      const seenSlugs = new Set(parsed.map((p) => p.hospitalSlug));
+      for (const h of config.hospitals) {
+        if (seenSlugs.has(h.slug)) continue;
+        parsed.push({ hospitalSlug: h.slug, hospitalName: h.name, waitMinutes: null, type: h.type });
+      }
     }
 
     const db = getDb();

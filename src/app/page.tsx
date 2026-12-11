@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageTrust } from "@/components/PageTrust";
+import { formatUkTime } from "@/lib/utils";
 import type { Metadata } from "next";
 import {
   getAllHospitalsWithWaits,
@@ -18,15 +19,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 export default function HomePage() {
   const allHospitals = getAllHospitalsWithWaits();
@@ -80,7 +72,7 @@ export default function HomePage() {
                   <svg className="w-4 h-4 text-[#005EB8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                   </svg>
-                  Refreshed every 15 minutes
+                  Refreshed every 30 minutes
                 </span>
               </div>
 
@@ -95,7 +87,7 @@ export default function HomePage() {
                 </span>
                 <span>
                   <strong className="text-gray-700">Refreshed:</strong>{" "}
-                  {latestTimestamp ? relativeTime(latestTimestamp) : "—"}
+                  {latestTimestamp ? formatUkTime(latestTimestamp) : "—"}
                 </span>
                 <Link
                   href="#methodology"

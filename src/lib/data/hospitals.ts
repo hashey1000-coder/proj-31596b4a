@@ -202,6 +202,11 @@ export function getLongestWaits(limit: number = 3): HospitalWithWait[] {
     .all(limit) as HospitalWithWait[];
 }
 
+// Rankings and national figures are for the general public: leave out
+// children-only EDs and specialist units (e.g. emergency gynaecology), which
+// could otherwise be shown to an adult as the "quickest A&E".
+const GENERAL_DEPARTMENTS_ONLY = `AND h.name NOT LIKE '%Children%' AND h.slug NOT LIKE '%gynaecology%'`;
+
 export function getShortestWaits(limit: number = 3): HospitalWithWait[] {
   const db = getDb();
   return db
@@ -221,6 +226,7 @@ export function getShortestWaits(limit: number = 3): HospitalWithWait[] {
          ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
        ) r ON h.id = r.hospital_id
        WHERE r.wait_minutes IS NOT NULL AND r.wait_minutes > 0
+         ${GENERAL_DEPARTMENTS_ONLY}
        ORDER BY r.wait_minutes ASC
        LIMIT ?`
     )
@@ -257,6 +263,7 @@ export function getNationalStats(): NationalStats {
        ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
      ) r ON h.id = r.hospital_id
      WHERE r.wait_minutes IS NOT NULL AND r.wait_minutes > 0
+       ${GENERAL_DEPARTMENTS_ONLY}
      ORDER BY r.wait_minutes ASC`
   ).all() as { name: string; slug: string; wait_minutes: number; patients_waiting: number | null }[];
 

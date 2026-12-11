@@ -12,6 +12,7 @@ import {
   waitSeverity,
   severityDotColor,
   haversineDistance,
+  formatUkTime,
 } from "@/lib/utils";
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
@@ -25,15 +26,6 @@ export function generateStaticParams() {
   return hospitals.map((h) => ({ slug: h.slug }));
 }
 
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 export async function generateMetadata({
   params,
@@ -208,14 +200,18 @@ export default async function HospitalDetailPage({
                   ? "bg-purple-50 text-purple-700"
                   : "bg-blue-50 text-blue-700"
               }`}>
-                {hospital.type === "UTC" ? "Urgent Treatment Centre" : hospital.type}
+                {hospital.type === "UTC"
+                  ? "Urgent Treatment Centre"
+                  : hospital.type === "MIU"
+                    ? "Minor Injuries Unit"
+                    : "A&E"}
               </span>
             </div>
 
             <p className="text-xs text-gray-500 mt-3">
-              Last updated{" "}
+              Updated{" "}
               {hospital.source_timestamp
-                ? relativeTime(hospital.source_timestamp)
+                ? formatUkTime(hospital.source_timestamp)
                 : "—"}{" "}
               &middot; sourced from {hospital.trust_name}
             </p>
@@ -224,7 +220,11 @@ export default async function HospitalDetailPage({
           {/* Wait Time Display */}
           <div className="bg-gray-50 rounded-xl p-6 text-center min-w-[200px]">
             <p className="text-xs text-gray-500 uppercase tracking-wider font-medium mb-2">
-              {hospital.type === "UTC" ? "Current Wait (UTC)" : `Typical Time in Department (${hospital.type})`}
+              {hospital.wait_minutes !== null
+                ? `Current wait (${hospital.type === "AE" ? "A&E" : hospital.type})`
+                : hospital.typical_wait_minutes !== null
+                  ? "Typical wait"
+                  : "Current wait"}
             </p>
             {hospital.wait_minutes !== null ? (
               <>
@@ -274,13 +274,15 @@ export default async function HospitalDetailPage({
             ) : (
               <div>
                 <p className="text-lg text-gray-500">Live wait unavailable</p>
-                <div className="mt-2">
-                  <p className="text-xs text-gray-500 uppercase tracking-wider">
-                    National Average
-                  </p>
-                  <p className="text-3xl font-bold text-gray-500">{nationalAvg}</p>
-                  <p className="text-sm text-gray-500">minutes</p>
-                </div>
+                {nationalAvg > 0 && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">
+                      National average (all live departments)
+                    </p>
+                    <p className="text-3xl font-bold text-gray-500">{nationalAvg}</p>
+                    <p className="text-sm text-gray-500">minutes</p>
+                  </div>
+                )}
               </div>
             )}
 

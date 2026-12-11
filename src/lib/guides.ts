@@ -344,7 +344,7 @@ Read our [after A&E discharge guide](/guides/after-ae-discharge/) for what to ex
 
 ## How long does the whole process take?
 
-The NHS operational standard aims for 76 per cent of patients to be admitted, transferred or discharged within **four hours** of arrival. In practice, many visits run longer. National data shows the median time for patients who go home is around 3 to 4 hours, while those admitted to a ward spend 6 to 8 hours in A&E on average.
+In England, NHS England's operational target for 2026/27 is for 82 per cent of patients to be admitted, transferred or discharged within **four hours** of arrival (the long-standing constitutional standard is 95 per cent). In practice, many visits run longer. National data shows the median time for patients who go home is around 3 to 4 hours, while those admitted to a ward spend 6 to 8 hours in A&E on average.
 
 Your actual time will depend on how busy the department is, what investigations you need, and whether you are waiting for a specialist opinion or a ward bed. You can get a sense of how busy departments are near you by checking our [live wait time tracker](/hospitals/).
 
@@ -1113,7 +1113,7 @@ The answer varies by hospital, and misunderstanding what the number means can le
 
 ### Time in department
 
-The most commonly published metric is **time in department** — the total time from registration to departure (whether that departure is discharge home, admission to a ward, or transfer to another hospital). This is the figure used in the NHS four-hour standard: the operational target that 76 per cent of patients should be admitted, transferred or discharged within four hours of arrival.
+The most commonly published metric is **time in department** — the total time from registration to departure (whether that departure is discharge home, admission to a ward, or transfer to another hospital). This is the figure used in the NHS four-hour standard: the operational target (82 per cent in England for 2026/27, against a 95 per cent constitutional standard) for patients to be admitted, transferred or discharged within four hours of arrival.
 
 When a hospital dashboard shows "current wait: 3 hours," it typically means that patients currently in the department are spending roughly three hours from registration to departure. This includes everything: triage, waiting, clinical assessment, investigations, waiting for results, treatment, and the decision to admit or discharge.
 
@@ -1135,7 +1135,7 @@ Some hospitals then expose this data externally: on their website, through a pub
 
 ### Our collection process
 
-We query each hospital's public data source at regular intervals — typically every 15 to 30 minutes. The timestamp you see ("Refreshed: 15 min ago") tells you when we last successfully retrieved data from that hospital. If a hospital's feed goes down, we show the last known reading with a note about its age.
+We query each hospital's public data source every 30 minutes. The timestamp beside each figure (for example "Updated 8:37pm, 11 Dec") tells you when we last successfully retrieved it. If a hospital's feed goes down, or a unit is marked closed or drops off its trust's page, we stop showing a live figure for it within two hours and fall back to the clearly-labelled typical wait where one exists.
 
 Live dashboard figures are shown unaltered; clearly-labelled typical waits are our own estimates derived from NHS England's monthly statistics. What the hospital publishes is what you see. We add context — the freshness indicator, the delta from the previous reading, regional averages — but the core wait-time figure comes directly from the trust.
 
@@ -1183,7 +1183,7 @@ The most practical approach:
 
 ## The four-hour standard
 
-You will often hear reference to the "four-hour A&E target." This is the NHS operational standard that 76 per cent of A&E patients should be admitted, transferred or discharged within four hours of arrival. The remaining 24 per cent includes complex cases that legitimately require longer assessment and patients waiting for specialist beds.
+You will often hear reference to the "four-hour A&E target." The NHS Constitution standard is that 95 per cent of A&E patients in England are admitted, transferred or discharged within four hours of arrival; NHS England's interim operational target for 2026/27 is 82 per cent, rising to 85 per cent by 2028/29. Patients outside the four hours include complex cases that legitimately need longer assessment and people waiting for a specialist bed.
 
 This standard is a system-level performance metric, not a guarantee for individual patients. Some patients — those triaged as category 1 or 2 — are seen and treated well within four hours. Others — particularly those waiting for ward beds or specialist opinions — may exceed it. The standard exists to hold the system accountable, not to set expectations for any single visit.
 
@@ -2092,7 +2092,7 @@ A head injury can be managed at home if all of the following are true:
 
 ### Home monitoring — the next 24 hours
 
-Even with a minor head injury, monitor the person for the next 24 hours. Wake them every 2–3 hours overnight to check they are responsive and orientated. Go to A&E if any of the following develop:
+Even with a minor head injury, an adult should stay with the person for at least the first 24 hours. They do not need to be kept awake if they are tired, but if they become hard to wake, or are drowsy or confused when awake, that is a warning sign. Go to A&E if any of the following develop:
 
 - Increasing drowsiness or difficulty waking
 - Confusion or unusual behaviour
@@ -2156,7 +2156,7 @@ If symptoms persist beyond two weeks, see your GP for a post-concussion assessme
 
 ## Supporting someone with a head injury at home
 
-If A&E discharges the patient with a head-injury observation sheet, take it seriously. For the first 24 hours, someone should stay with the injured person and check on them regularly — including waking them every two to three hours during the night to confirm they respond normally. Keep the environment calm and quiet, avoid alcohol, and do not give sedating medication unless prescribed. Make sure the injured person avoids driving, operating machinery or making important decisions for at least 48 hours after the injury, as judgment and reaction times may be impaired even when the person feels fine.
+If A&E discharges the patient with a head-injury observation sheet, take it seriously. For the first 24 hours, someone should stay with the injured person and check on them regularly. NHS advice is that they do not need to be kept awake if they are tired; follow any specific instructions on the observation sheet, and call 999 if they cannot be woken or cannot stay awake. Keep the environment calm and quiet, avoid alcohol, and do not give sedating medication unless prescribed. Make sure the injured person avoids driving, operating machinery or making important decisions for at least 48 hours after the injury, as judgment and reaction times may be impaired even when the person feels fine.
 
 Children with head injuries need especially close monitoring because they may not be able to describe symptoms like blurred vision, dizziness or nausea. Watch for changes in behaviour — unusual irritability, drowsiness, loss of interest in food or play — and return to A&E immediately if anything concerns you. Our [children's A&E guide](/guides/children-ae-guide/) covers paediatric red flags in more detail.
 
@@ -2371,7 +2371,7 @@ If you were given pain relief in A&E, find out when you can take your next dose 
 
 ### Monitoring
 
-Follow the safety-net advice you were given. Set alarms to check in with yourself (or the patient, if you are a carer) at regular intervals. For head injuries, this means waking the person every 2–3 hours overnight — see our [head injury guide](/guides/head-injury-guide/).
+Follow the safety-net advice you were given. Set alarms to check in with yourself (or the patient, if you are a carer) at regular intervals. For head injuries, this means an adult staying with the person for the first 24 hours and checking they can be woken normally — see our [head injury guide](/guides/head-injury-guide/).
 
 ## The first week
 

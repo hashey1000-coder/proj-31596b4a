@@ -62,6 +62,18 @@ interface Near {
   km: number;
 }
 
+/**
+ * Some "trusts" in the DB are really the names of the feeds we read
+ * ("Kent & Medway UTCs", "Cornwall NHS Trusts", "HSC Northern Ireland"), not
+ * the organisation that runs the unit. Don't write "operated by <feed>".
+ */
+function operatorName(name: string | null | undefined): string | null {
+  if (!name) return null;
+  if (name === "NHS Forth Valley (MIU)") return "NHS Forth Valley";
+  if (/^(Kent & Medway UTCs|Cornwall NHS Trusts|HSC Northern Ireland)$|\(via /.test(name)) return null;
+  return name;
+}
+
 function cleanHours(hours: string | null): string | null {
   if (!hours || !hours.trim()) return null;
   const h = hours
@@ -84,7 +96,8 @@ function main() {
   // Entries we list via a UTC feed whose hospital also has a full type-1
   // emergency department on the same site (not separately listed). Without
   // this, nearby units were told the nearest A&E was much further away.
-  const ED_ON_SITE = new Set(["qeqm-hospital-margate"]);
+  // (QEQM was the only case; it is now listed as an A&E in its own right.)
+  const ED_ON_SITE = new Set<string>();
   const hasEd = (o: { slug: string; type: string }) =>
     kindOf(o.type) === "AE" || ED_ON_SITE.has(o.slug);
   function isChildrens(o: { name: string }): boolean {
@@ -162,7 +175,7 @@ function main() {
     const name = h.name;
     const city = h.city;
     const region = h.region;
-    const trust = h.trust_name ?? null;
+    const trust = operatorName(h.trust_name);
     const hours = cleanHours(h.opening_hours);
 
     const near = nearest(h, () => true);
