@@ -7,7 +7,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Where do you get A&E wait data from?",
     answer:
-      "Live figures are pulled unaltered from the public dashboard that each NHS Trust maintains for its own patients. Where a trust publishes no live feed, we show a clearly-labelled typical wait estimated from NHS England's official monthly statistics instead. Each entry on the site is labelled with its source and a timestamp so you can judge freshness before you set off.",
+      "Live figures come from the public dashboard that each NHS Trust maintains for its own patients. Where a trust publishes a band rather than an exact time (for example \"over 4 hours\"), we show that band rather than inventing an exact number. Where a trust publishes no live feed, we show a clearly-labelled typical wait estimated from NHS England's official monthly statistics instead. Each entry on the site is labelled with its source and a timestamp so you can judge freshness before you set off.",
   },
   {
     question: "When are A&E departments least crowded?",

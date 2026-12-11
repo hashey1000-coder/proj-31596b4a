@@ -11,6 +11,7 @@ interface HospitalData {
   region: string | null;
   type: string;
   wait_minutes: number | null;
+  wait_band?: string | null;
   patients_waiting: number | null;
   typical_wait: number | null;
   pct_within_4h: number | null;
@@ -331,14 +332,16 @@ export function NearMeClient({
                             <span
                               className={`w-2.5 h-2.5 rounded-full ${severityDot(h.wait_minutes!)}`}
                             />
-                            <span className="text-2xl font-bold text-gray-900">
-                              {h.wait_minutes}
+                            <span className={`${h.wait_band ? "text-lg" : "text-2xl"} font-bold text-gray-900`}>
+                              {h.wait_band ?? h.wait_minutes}
                             </span>
-                            <span className="text-sm text-gray-500">min</span>
+                            {!h.wait_band && <span className="text-sm text-gray-500">min</span>}
                           </div>
-                          <p className="text-xs text-gray-500">
-                            ~ {formatWait(h.wait_minutes!)}
-                          </p>
+                          {!h.wait_band && (
+                            <p className="text-xs text-gray-500">
+                              ~ {formatWait(h.wait_minutes!)}
+                            </p>
+                          )}
                         </>
                       ) : hasTypical ? (
                         <>

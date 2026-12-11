@@ -19,6 +19,10 @@ ErrorDocument 404 /404.html
 # 2024; PAH SDEC publishes no live wait.
 RewriteRule ^hospitals/sandwell-general-hospital(/|$) - [G,L]
 RewriteRule ^hospitals/princess-alexandra-hospital-sdec(/|$) - [G,L]
+# Specialist unit, not an A&E (retired Dec 2026).
+RewriteRule ^hospitals/university-hospital-coventry-emergency-gynaecology(/|$) - [G,L]
+# The ad network was removed Dec 2026; its authorised-sellers file must go too.
+RewriteRule ^ads\.txt$ - [G,L]
 
 <IfModule mod_headers.c>
   # HSTS — only meaningful on HTTPS responses

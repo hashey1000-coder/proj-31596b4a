@@ -19,7 +19,7 @@
 import fs from "fs";
 import path from "path";
 import { getAllHospitalsWithWaits } from "../src/lib/data/hospitals";
-import { haversineDistance } from "../src/lib/utils";
+import { haversineDistance, operatorName } from "../src/lib/utils";
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -60,18 +60,6 @@ interface Near {
   name: string;
   city: string | null;
   km: number;
-}
-
-/**
- * Some "trusts" in the DB are really the names of the feeds we read
- * ("Kent & Medway UTCs", "Cornwall NHS Trusts", "HSC Northern Ireland"), not
- * the organisation that runs the unit. Don't write "operated by <feed>".
- */
-function operatorName(name: string | null | undefined): string | null {
-  if (!name) return null;
-  if (name === "NHS Forth Valley (MIU)") return "NHS Forth Valley";
-  if (/^(Kent & Medway UTCs|Cornwall NHS Trusts|HSC Northern Ireland)$|\(via /.test(name)) return null;
-  return name;
 }
 
 function cleanHours(hours: string | null): string | null {

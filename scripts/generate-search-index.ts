@@ -21,6 +21,7 @@ interface SearchEntry {
   region: string | null;
   postcode: string | null;
   wait_minutes: number | null;
+  wait_band: string | null;
 }
 
 function main() {
@@ -32,6 +33,7 @@ function main() {
     region: h.region,
     postcode: h.postcode,
     wait_minutes: h.wait_minutes,
+    wait_band: h.wait_band,
   }));
 
   const outPath = path.join(process.cwd(), "public", "search-index.json");

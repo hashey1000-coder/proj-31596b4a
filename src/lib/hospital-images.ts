@@ -311,8 +311,6 @@ export const HOSPITAL_IMAGES: Record<string, string> = {
     "https://upload.wikimedia.org/wikipedia/commons/3/3b/Ulster_Hospital%2C_Dundonald_-_geograph.org.uk_-_791361.jpg",
   "university-hospital-coventry-childrens-ae":
     "https://upload.wikimedia.org/wikipedia/commons/4/47/University_Hospital_Coventry%2C_main_entrance_4.21.jpg",
-  "university-hospital-coventry-emergency-gynaecology":
-    "https://upload.wikimedia.org/wikipedia/commons/4/47/University_Hospital_Coventry%2C_main_entrance_4.21.jpg",
   "university-hospital-coventry-miu":
     "https://upload.wikimedia.org/wikipedia/commons/4/47/University_Hospital_Coventry%2C_main_entrance_4.21.jpg",
   "wythenshawe-hospital":

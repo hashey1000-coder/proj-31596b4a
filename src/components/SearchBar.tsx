@@ -18,6 +18,7 @@ interface SearchEntry {
   region: string | null;
   postcode: string | null;
   wait_minutes: number | null;
+  wait_band?: string | null;
 }
 
 export function SearchBar() {
@@ -272,7 +273,7 @@ export function SearchBar() {
                     }`}
                   />
                   <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">
-                    {h.wait_minutes} min
+                    {h.wait_band ?? `${h.wait_minutes} min`}
                   </span>
                 </div>
               )}

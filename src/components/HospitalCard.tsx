@@ -76,10 +76,10 @@ export function HospitalCard({
                   <span
                     className={`inline-block w-2 h-2 rounded-full ${severityDotColor(severity)}`}
                   />
-                  <span className="text-xl font-bold text-gray-900">
-                    {hospital.wait_minutes}
+                  <span className={`${hospital.wait_band ? "text-base" : "text-xl"} font-bold text-gray-900`}>
+                    {hospital.wait_band ?? hospital.wait_minutes}
                   </span>
-                  <span className="text-xs text-gray-500">min</span>
+                  {!hospital.wait_band && <span className="text-xs text-gray-500">min</span>}
                 </span>
               </div>
             ) : (
@@ -94,7 +94,7 @@ export function HospitalCard({
                 </p>
               </div>
             )}
-            {hospital.wait_minutes !== null && (
+            {hospital.wait_minutes !== null && !hospital.wait_band && (
               <p className="text-[10px] text-gray-500 mt-0.5">
                 ~ {formatWaitTime(hospital.wait_minutes)}
               </p>
@@ -165,10 +165,10 @@ export function HospitalCardLarge({
               <p className="text-xs text-gray-500">Wait</p>
               {hospital.wait_minutes !== null ? (
                 <>
-                  <p className="text-xl font-bold text-gray-900">
-                    {hospital.wait_minutes}
+                  <p className={`${hospital.wait_band ? "text-sm" : "text-xl"} font-bold text-gray-900`}>
+                    {hospital.wait_band ?? hospital.wait_minutes}
                   </p>
-                  <p className="text-xs text-gray-500">min</p>
+                  {!hospital.wait_band && <p className="text-xs text-gray-500">min</p>}
                 </>
               ) : (
                 <>

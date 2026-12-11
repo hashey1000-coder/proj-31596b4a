@@ -11,6 +11,7 @@ export interface CompareHospital {
   region: string | null;
   type: string;
   wait_minutes: number | null;
+  wait_band?: string | null;
   typical_wait_minutes: number | null;
   typical_pct_within_4h: number | null;
   typical_source: string | null;
@@ -224,7 +225,7 @@ export function CompareClient({ hospitals }: { hospitals: CompareHospital[] }) {
                           <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${severityDotColor(waitSeverity(v))}`} />
                           <span className="text-lg font-bold text-gray-900">
                             {live ? "" : "~ "}
-                            {formatWaitTime(v)}
+                            {live && h.wait_band ? h.wait_band : formatWaitTime(v)}
                           </span>
                         </span>
                       ) : (

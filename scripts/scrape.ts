@@ -27,6 +27,9 @@ async function main() {
   const RETIRED_SLUGS = [
     "sandwell-general-hospital", // A&E closed 2024; replaced by Midland Metropolitan University Hospital
     "princess-alexandra-hospital-sdec", // SDEC has no published live wait; produced bogus readings
+    // Specialist gynaecology unit, not an A&E/UTC/MIU; it was listed and
+    // ranked as an A&E alongside general departments.
+    "university-hospital-coventry-emergency-gynaecology",
   ];
   for (const slug of RETIRED_SLUGS) {
     const row = db.prepare("SELECT id FROM hospitals WHERE slug = ?").get(slug) as { id: string } | undefined;

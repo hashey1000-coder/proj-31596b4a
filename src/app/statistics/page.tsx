@@ -58,7 +58,7 @@ export default function StatisticsPage() {
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
           <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">Shortest Wait</p>
-          <p className="text-3xl font-bold text-green-700 mt-1">{formatWait(stats.shortestWait.minutes)}</p>
+          <p className="text-3xl font-bold text-green-700 mt-1">{stats.shortestWait.band ?? formatWait(stats.shortestWait.minutes)}</p>
           <p className="text-xs text-gray-400 mt-1">
             <Link href={`/hospitals/${stats.shortestWait.slug}`} className="text-[#005EB8] hover:underline">
               {stats.shortestWait.name}
@@ -67,7 +67,7 @@ export default function StatisticsPage() {
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
           <p className="text-xs font-semibold text-red-600 uppercase tracking-wider">Longest Wait</p>
-          <p className="text-3xl font-bold text-red-700 mt-1">{formatWait(stats.longestWait.minutes)}</p>
+          <p className="text-3xl font-bold text-red-700 mt-1">{stats.longestWait.band ?? formatWait(stats.longestWait.minutes)}</p>
           <p className="text-xs text-gray-400 mt-1">
             <Link href={`/hospitals/${stats.longestWait.slug}`} className="text-[#005EB8] hover:underline">
               {stats.longestWait.name}
@@ -165,7 +165,7 @@ export default function StatisticsPage() {
                   </div>
                 </div>
                 <span className="text-sm font-bold text-green-700 bg-green-50 px-2.5 py-1 rounded-lg">
-                  {formatWait(h.wait_minutes!)}
+                  {h.wait_band ?? formatWait(h.wait_minutes!)}
                 </span>
               </Link>
             ))}
@@ -192,7 +192,7 @@ export default function StatisticsPage() {
                   </div>
                 </div>
                 <span className="text-sm font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">
-                  {formatWait(h.wait_minutes!)}
+                  {h.wait_band ?? formatWait(h.wait_minutes!)}
                 </span>
               </Link>
             ))}
@@ -207,6 +207,7 @@ export default function StatisticsPage() {
           <div className="bg-gray-50 rounded-xl p-4">
             <p className="text-xs font-semibold text-gray-500 uppercase">Range</p>
             <p className="text-lg font-bold text-gray-900 mt-1">
+              {stats.longestWait.band || stats.shortestWait.band ? "~ " : ""}
               {formatWait(stats.longestWait.minutes - stats.shortestWait.minutes)}
             </p>
             <p className="text-xs text-gray-400">Best to worst difference</p>

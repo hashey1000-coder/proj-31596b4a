@@ -108,7 +108,9 @@ const WALES_NAME_TO_SLUG: Record<string, string> = {
 
 async function fetchWales(out: Record<string, Entry>) {
   const url =
-    "https://stats.gov.wales/en-GB/3ce1cc28-0625-4674-89d6-9cf3a56f2d9c/data/8mxesf761lyd?sort_by=Date%3Adesc&page_size=1000";
+    // The dataset's base URL always serves the current revision. The old
+    // revision-pinned URL (/data/8mxesf761lyd) silently froze at June 2026.
+    "https://stats.gov.wales/en-GB/3ce1cc28-0625-4674-89d6-9cf3a56f2d9c?sort_by=Date%3Adesc&page_size=1000";
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0" },
     signal: AbortSignal.timeout(25_000),
@@ -121,13 +123,18 @@ async function fetchWales(out: Record<string, Entry>) {
       .map((c) => c.replace(/<[^>]+>/g, "").trim())
       .filter(Boolean);
     const joined = cells.join(" | ");
-    if (!joined.includes("4 hour target")) continue;
+    // The table mixes attendance counts ("3,376 | Attendances where…") with
+    // percentages; only the percentage rows are performance figures.
+    if (!joined.includes("4 hour target") || !/Percentage of patients/i.test(joined)) continue;
     for (const [name, slug] of Object.entries(WALES_NAME_TO_SLUG)) {
       if (out[slug]) continue;
       if (!joined.includes(name)) continue;
       const pct = parseFloat(cells[0]);
       const date = cells.find((c) => /^[A-Z][a-z]+ 20\d\d$/.test(c)) || "";
-      if (!isFinite(pct)) continue;
+      // Guard against layout drift: a performance percentage below 10% or
+      // above 100% means we've read the wrong column, so skip rather than
+      // publish it.
+      if (!isFinite(pct) || pct < 10 || pct > 100) continue;
       out[slug] = {
         typicalWaitMinutes: typicalFromPct(pct),
         pctWithin4h: Math.round(pct * 10) / 10,

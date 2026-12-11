@@ -27,6 +27,8 @@ export interface Hospital {
 
 export interface HospitalWithWait extends Hospital {
   wait_minutes: number | null;
+  /** Source's band wording when it doesn't publish an exact figure */
+  wait_band: string | null;
   patients_waiting: number | null;
   total_patients: number | null;
   source_timestamp: string | null;
@@ -61,6 +63,7 @@ export interface WaitReading {
   id: string;
   hospital_id: string;
   wait_minutes: number | null;
+  wait_band?: string | null;
   patients_waiting: number | null;
   total_patients: number | null;
   source_timestamp: string | null;
@@ -73,7 +76,7 @@ export function getAllHospitalsWithWaits(): HospitalWithWait[] {
   const rowsAll = db
     .prepare(
       `SELECT h.*, t.name as trust_name, t.source_url as trust_source_url,
-              r.wait_minutes, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
+              r.wait_minutes, r.wait_band, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
               a.avg_wait
        FROM hospitals h
        JOIN trusts t ON h.trust_id = t.id
@@ -104,7 +107,7 @@ export function getHospitalBySlug(slug: string): HospitalWithWait | null {
   const row = db
     .prepare(
       `SELECT h.*, t.name as trust_name, t.source_url as trust_source_url,
-              r.wait_minutes, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
+              r.wait_minutes, r.wait_band, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
               a.avg_wait
        FROM hospitals h
        JOIN trusts t ON h.trust_id = t.id
@@ -150,7 +153,7 @@ export function getHospitalsByRegion(region: string): HospitalWithWait[] {
   const rowsRegion = db
     .prepare(
       `SELECT h.*, t.name as trust_name, t.source_url as trust_source_url,
-              r.wait_minutes, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
+              r.wait_minutes, r.wait_band, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness,
               a.avg_wait
        FROM hospitals h
        JOIN trusts t ON h.trust_id = t.id
@@ -182,7 +185,7 @@ export function getLongestWaits(limit: number = 3): HospitalWithWait[] {
   return db
     .prepare(
       `SELECT h.*, t.name as trust_name, t.source_url as trust_source_url,
-              r.wait_minutes, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness
+              r.wait_minutes, r.wait_band, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness
        FROM hospitals h
        JOIN trusts t ON h.trust_id = t.id
        INNER JOIN (
@@ -212,7 +215,7 @@ export function getShortestWaits(limit: number = 3): HospitalWithWait[] {
   return db
     .prepare(
       `SELECT h.*, t.name as trust_name, t.source_url as trust_source_url,
-              r.wait_minutes, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness
+              r.wait_minutes, r.wait_band, r.patients_waiting, r.total_patients, r.source_timestamp, r.freshness
        FROM hospitals h
        JOIN trusts t ON h.trust_id = t.id
        INNER JOIN (
@@ -238,8 +241,8 @@ export interface NationalStats {
   reporting: number;
   avgWait: number;
   medianWait: number;
-  shortestWait: { minutes: number; name: string; slug: string };
-  longestWait: { minutes: number; name: string; slug: string };
+  shortestWait: { minutes: number; band: string | null; name: string; slug: string };
+  longestWait: { minutes: number; band: string | null; name: string; slug: string };
   under30: number;
   between30and60: number;
   over60: number;
@@ -250,7 +253,7 @@ export interface NationalStats {
 export function getNationalStats(): NationalStats {
   const db = getDb();
   const hospitals = db.prepare(
-    `SELECT h.name, h.slug, r.wait_minutes, r.patients_waiting
+    `SELECT h.name, h.slug, r.wait_minutes, r.wait_band, r.patients_waiting
      FROM hospitals h
      INNER JOIN (
        SELECT wr.*
@@ -265,7 +268,7 @@ export function getNationalStats(): NationalStats {
      WHERE r.wait_minutes IS NOT NULL AND r.wait_minutes > 0
        ${GENERAL_DEPARTMENTS_ONLY}
      ORDER BY r.wait_minutes ASC`
-  ).all() as { name: string; slug: string; wait_minutes: number; patients_waiting: number | null }[];
+  ).all() as { name: string; slug: string; wait_minutes: number; wait_band: string | null; patients_waiting: number | null }[];
 
   const totalTracked = db.prepare("SELECT COUNT(*) as c FROM hospitals").get() as { c: number };
   const waits = hospitals.map(h => h.wait_minutes);
@@ -280,11 +283,11 @@ export function getNationalStats(): NationalStats {
     avgWait: avg,
     medianWait: median,
     shortestWait: hospitals.length > 0
-      ? { minutes: hospitals[0].wait_minutes, name: hospitals[0].name, slug: hospitals[0].slug }
-      : { minutes: 0, name: "—", slug: "" },
+      ? { minutes: hospitals[0].wait_minutes, band: hospitals[0].wait_band, name: hospitals[0].name, slug: hospitals[0].slug }
+      : { minutes: 0, band: null, name: "—", slug: "" },
     longestWait: hospitals.length > 0
-      ? { minutes: hospitals[hospitals.length - 1].wait_minutes, name: hospitals[hospitals.length - 1].name, slug: hospitals[hospitals.length - 1].slug }
-      : { minutes: 0, name: "—", slug: "" },
+      ? { minutes: hospitals[hospitals.length - 1].wait_minutes, band: hospitals[hospitals.length - 1].wait_band, name: hospitals[hospitals.length - 1].name, slug: hospitals[hospitals.length - 1].slug }
+      : { minutes: 0, band: null, name: "—", slug: "" },
     under30: waits.filter(w => w < 30).length,
     between30and60: waits.filter(w => w >= 30 && w <= 60).length,
     over60: waits.filter(w => w > 60).length,

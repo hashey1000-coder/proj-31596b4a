@@ -1137,7 +1137,7 @@ Some hospitals then expose this data externally: on their website, through a pub
 
 We query each hospital's public data source every 30 minutes. The timestamp beside each figure (for example "Updated 8:37pm, 11 Dec") tells you when we last successfully retrieved it. If a hospital's feed goes down, or a unit is marked closed or drops off its trust's page, we stop showing a live figure for it within two hours and fall back to the clearly-labelled typical wait where one exists.
 
-Live dashboard figures are shown unaltered; clearly-labelled typical waits are our own estimates derived from NHS England's monthly statistics. What the hospital publishes is what you see. We add context — the freshness indicator, the delta from the previous reading, regional averages — but the core wait-time figure comes directly from the trust.
+Live dashboard figures are shown as the trust publishes them — including bands such as "over 4 hours" where a trust does not give an exact time; clearly-labelled typical waits are our own estimates derived from NHS England's monthly statistics. What the hospital publishes is what you see. We add context — the freshness indicator, the delta from the previous reading, regional averages — but the core wait-time figure comes directly from the trust.
 
 ## What the number tells you — and what it does not
 

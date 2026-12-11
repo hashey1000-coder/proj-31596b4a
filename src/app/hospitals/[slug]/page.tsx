@@ -13,6 +13,8 @@ import {
   severityDotColor,
   haversineDistance,
   formatUkTime,
+  waitText,
+  operatorName,
 } from "@/lib/utils";
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
@@ -232,14 +234,22 @@ export default async function HospitalDetailPage({
                   <span
                     className={`w-3 h-3 rounded-full ${severityDotColor(severity)}`}
                   />
-                  <span className="text-5xl font-bold text-gray-900">
-                    {hospital.wait_minutes}
-                  </span>
+                  {hospital.wait_band ? (
+                    <span className="text-3xl font-bold text-gray-900">
+                      {hospital.wait_band}
+                    </span>
+                  ) : (
+                    <span className="text-5xl font-bold text-gray-900">
+                      {hospital.wait_minutes}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-gray-500 mt-1">
-                  minutes &middot; ~ {formatWaitTime(hospital.wait_minutes)}
+                  {hospital.wait_band
+                    ? "as published by the trust (a band, not an exact time)"
+                    : <>minutes &middot; ~ {formatWaitTime(hospital.wait_minutes)}</>}
                 </p>
-                {change !== null && (
+                {change !== null && !hospital.wait_band && (
                   <p
                     className={`text-sm mt-2 font-medium ${
                       change < 0 ? "text-green-600" : change > 0 ? "text-red-600" : "text-gray-500"
@@ -384,8 +394,12 @@ export default async function HospitalDetailPage({
                 </div>
               )}
               <div>
-                <dt className="text-gray-500">NHS Trust</dt>
-                <dd className="text-gray-900 mt-0.5">{hospital.trust_name}</dd>
+                <dt className="text-gray-500">
+                  {operatorName(hospital.trust_name) ? "NHS Trust" : "Data source"}
+                </dt>
+                <dd className="text-gray-900 mt-0.5">
+                  {operatorName(hospital.trust_name) ?? hospital.trust_name}
+                </dd>
               </div>
               <div>
                 <dt className="text-gray-500">Type</dt>
@@ -435,8 +449,9 @@ export default async function HospitalDetailPage({
             <p className="text-sm text-gray-600 leading-relaxed mb-4">
               {hospital.wait_minutes !== null ? (
                 <>
-                  The latest reading puts {hospital.name} at roughly{" "}
-                  <strong>{formatWaitTime(hospital.wait_minutes)}</strong>.{" "}
+                  The latest reading puts {hospital.name} at{" "}
+                  {hospital.wait_band ? "" : "roughly "}
+                  <strong>{waitText(hospital.wait_minutes, hospital.wait_band).replace(/^Over/, "over").replace(/^Under/, "under")}</strong>.{" "}
                   {(() => {
                     const regionHospitals = allHospitals.filter(
                       (h) => h.region === hospital.region && h.wait_minutes !== null
@@ -538,13 +553,15 @@ export default async function HospitalDetailPage({
                                 className={`w-2 h-2 rounded-full ${severityDotColor(s)}`}
                               />
                               <span className="text-sm font-bold text-gray-900">
-                                {h.wait_minutes}
+                                {h.wait_band ?? h.wait_minutes}
                               </span>
-                              <span className="text-xs text-gray-500">min</span>
+                              {!h.wait_band && <span className="text-xs text-gray-500">min</span>}
                             </div>
-                            <p className="text-xs text-gray-500">
-                              ~ {formatWaitTime(h.wait_minutes)}
-                            </p>
+                            {!h.wait_band && (
+                              <p className="text-xs text-gray-500">
+                                ~ {formatWaitTime(h.wait_minutes)}
+                              </p>
+                            )}
                           </div>
                         ) : (
                           <div className="text-right">
@@ -657,6 +674,7 @@ function generateHospitalFaqs(hospital: {
   slug?: string;
   city: string | null;
   wait_minutes: number | null;
+  wait_band?: string | null;
   opening_hours: string | null;
   type: string;
   postcode: string | null;
@@ -687,7 +705,7 @@ function generateHospitalFaqs(hospital: {
       1
     ),
     a: hospital.wait_minutes !== null
-      ? `The most recent figure shows roughly ${formatWaitTime(hospital.wait_minutes)} (${hospital.wait_minutes} minutes) at ${hospital.name}'s ${deptLabel}. This is pulled from the trust's public dashboard and refreshes regularly, but the actual time you wait will depend on how urgently you need treatment and how busy the department is when you arrive.`
+      ? `The most recent figure ${hospital.wait_band ? `is "${hospital.wait_band}"` : `shows roughly ${formatWaitTime(hospital.wait_minutes)} (${hospital.wait_minutes} minutes)`} at ${hospital.name}'s ${deptLabel}. This is pulled from the trust's public dashboard and refreshes regularly, but the actual time you wait will depend on how urgently you need treatment and how busy the department is when you arrive.`
       : `We do not have a current reading for ${hospital.name}. Try refreshing later, or ring the hospital switchboard for the latest situation.`,
   });
 

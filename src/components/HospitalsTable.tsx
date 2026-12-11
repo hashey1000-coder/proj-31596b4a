@@ -163,11 +163,13 @@ export function HospitalsTable({
                             className={`w-2 h-2 rounded-full ${severityDotColor(severity)}`}
                           />
                           <span className="text-sm font-semibold text-gray-900 whitespace-nowrap">
-                            {hospital.wait_minutes} min
+                            {hospital.wait_band ?? `${hospital.wait_minutes} min`}
                           </span>
-                          <span className="hidden sm:inline text-xs text-gray-500">
-                            ({formatWaitTime(hospital.wait_minutes)})
-                          </span>
+                          {!hospital.wait_band && (
+                            <span className="hidden sm:inline text-xs text-gray-500">
+                              ({formatWaitTime(hospital.wait_minutes)})
+                            </span>
+                          )}
                         </div>
                       ) : hospital.typical_wait_minutes !== null ? (
                         <div className="text-right">

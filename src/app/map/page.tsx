@@ -22,6 +22,7 @@ export default function MapPage() {
       lat: h.lat as number,
       lng: h.lng as number,
       wait_minutes: h.wait_minutes,
+      wait_band: h.wait_band,
       typical_wait_minutes: h.typical_wait_minutes,
     }));
 

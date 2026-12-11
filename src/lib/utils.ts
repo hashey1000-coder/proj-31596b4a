@@ -48,6 +48,27 @@ export function formatUkTime(dateStr: string): string {
   return `${time}, ${day}`;
 }
 
+/**
+ * Some "trusts" in the DB are really the names of the feeds we read
+ * ("Kent & Medway UTCs", "Cornwall NHS Trusts", "HSC Northern Ireland"), not
+ * the organisation that runs the unit. Returns the real operator name, or
+ * null when we only know the feed.
+ */
+export function operatorName(name: string | null | undefined): string | null {
+  if (!name) return null;
+  if (name === "NHS Forth Valley (MIU)") return "NHS Forth Valley";
+  if (/^(Kent & Medway UTCs|Cornwall NHS Trusts|HSC Northern Ireland)$|\(via /.test(name)) return null;
+  return name;
+}
+
+/**
+ * A live wait as people should read it: the source's own band wording when
+ * it publishes one ("Over 5 hours"), otherwise the formatted exact figure.
+ */
+export function waitText(minutes: number, band?: string | null): string {
+  return band ? band : formatWaitTime(minutes);
+}
+
 export function formatWaitTime(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const hrs = Math.floor(minutes / 60);

@@ -68,4 +68,14 @@ function initSchema(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_readings_hospital_time ON wait_readings(hospital_id, scraped_at);
     CREATE INDEX IF NOT EXISTS idx_readings_time ON wait_readings(scraped_at);
   `);
+
+  // wait_band: the source's own wording when it publishes a band rather than
+  // an exact figure ("Over 5 hours", "2 hr – 2 hr 30 min"). wait_minutes keeps
+  // a representative number for sorting and colour-coding; the UI shows the
+  // band so we never present a band as an exact time. Added Dec 2026 — the
+  // live DB persists via the Actions cache, so add the column in place.
+  const cols = db.prepare("PRAGMA table_info(wait_readings)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "wait_band")) {
+    db.exec("ALTER TABLE wait_readings ADD COLUMN wait_band TEXT");
+  }
 }

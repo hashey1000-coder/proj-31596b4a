@@ -119,14 +119,18 @@ export default async function RegionPage({
                       <span
                         className={`w-2 h-2 rounded-full ${severityDotColor(severity)}`}
                       />
-                      <span className="text-xl font-bold text-gray-900">
-                        {hospital.wait_minutes}
+                      <span className={`${hospital.wait_band ? "text-sm" : "text-xl"} font-bold text-gray-900`}>
+                        {hospital.wait_band ?? hospital.wait_minutes}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">min</p>
-                    <p className="text-xs text-gray-500">
-                      ~ {formatWaitTime(hospital.wait_minutes)}
-                    </p>
+                    {!hospital.wait_band && (
+                      <>
+                        <p className="text-xs text-gray-500">min</p>
+                        <p className="text-xs text-gray-500">
+                          ~ {formatWaitTime(hospital.wait_minutes)}
+                        </p>
+                      </>
+                    )}
                   </div>
                 ) : hospital.typical_wait_minutes !== null ? (
                   <div className="text-right">

@@ -18,6 +18,8 @@ export interface ParsedWaitTime {
   hospitalSlug: string;
   hospitalName: string;
   waitMinutes: number | null;
+  /** Source wording when it publishes a band, e.g. "Over 5 hours" */
+  waitBand?: string | null;
   patientsWaiting?: number | null;
   totalPatients?: number | null;
   type?: "AE" | "MIU" | "UTC";
@@ -185,7 +187,6 @@ export const SOURCES: SourceConfig[] = [
     hospitals: [
       { siteKey: "University Hospital Coventry Emergency Department", name: "University Hospital Coventry", slug: "university-hospital-coventry" },
       { siteKey: "Children's Emergency Department", name: "University Hospital Coventry Children's A&E", slug: "university-hospital-coventry-childrens-ae" },
-      { siteKey: "Emergency Gynaecology", name: "University Hospital Coventry Emergency Gynaecology", slug: "university-hospital-coventry-emergency-gynaecology" },
       { siteKey: "Minor Injuries Unit", name: "University Hospital Coventry MIU", slug: "university-hospital-coventry-miu", type: "MIU" },
       { siteKey: "Rugby Urgent Treatment Centre", name: "Rugby Urgent Treatment Centre", slug: "rugby-urgent-treatment-centre", type: "UTC" },
     ],

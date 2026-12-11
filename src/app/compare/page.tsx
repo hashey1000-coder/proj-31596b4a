@@ -19,6 +19,7 @@ export default function ComparePage() {
     region: h.region,
     type: h.type,
     wait_minutes: h.wait_minutes,
+    wait_band: h.wait_band,
     typical_wait_minutes: h.typical_wait_minutes,
     typical_pct_within_4h: h.typical_pct_within_4h,
     typical_source: h.typical_source,

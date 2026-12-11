@@ -11,6 +11,7 @@ export interface MapHospital {
   lat: number;
   lng: number;
   wait_minutes: number | null;
+  wait_band?: string | null;
   typical_wait_minutes: number | null;
 }
 
@@ -103,7 +104,9 @@ export function HospitalsMap({ hospitals }: { hospitals: MapHospital[] }) {
           const waitTxt =
             mins === null
               ? "No current data"
-              : `${live ? "" : "~ "}${mins} min${live ? " (live)" : " (typical)"}`;
+              : live && h.wait_band
+                ? `${h.wait_band} (live)`
+                : `${live ? "" : "~ "}${mins} min${live ? " (live)" : " (typical)"}`;
 
           const marker = L.circleMarker([h.lat, h.lng], {
             radius: isTouch ? 9 : 7,

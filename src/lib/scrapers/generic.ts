@@ -79,6 +79,7 @@ export async function scrapeSource(config: SourceConfig): Promise<{
         const rec = recordReading({
           hospitalId,
           waitMinutes: p.waitMinutes,
+          waitBand: p.waitBand ?? null,
           patientsWaiting: p.patientsWaiting ?? null,
           totalPatients: p.totalPatients ?? null,
         });
@@ -123,6 +124,7 @@ export function parseJson(body: string, config: SourceConfig): ParsedWaitTime[] 
         hospitalSlug: mapping.slug,
         hospitalName: mapping.name,
         waitMinutes: typeof waitMinutes === "number" ? waitMinutes : parseWaitText(String(waitMinutes)),
+        waitBand: typeof waitMinutes === "number" ? null : parseWaitDetailed(String(waitMinutes)).band,
         type: mapping.type,
       });
     }
@@ -134,7 +136,7 @@ export function parseJson(body: string, config: SourceConfig): ParsedWaitTime[] 
 
 export function parsePlainText(body: string, config: SourceConfig): ParsedWaitTime[] {
   const text = body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  const waitMinutes = parseWaitText(text);
+  const { minutes: waitMinutes, band: waitBand } = parseWaitDetailed(text);
   const mapping = config.hospitals[0];
   if (!mapping) return [];
 
@@ -142,6 +144,7 @@ export function parsePlainText(body: string, config: SourceConfig): ParsedWaitTi
     hospitalSlug: mapping.slug,
     hospitalName: mapping.name,
     waitMinutes,
+    waitBand,
     type: mapping.type,
   }];
 }
@@ -165,13 +168,15 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
     if (!mapping) return;
 
     let waitMinutes: number | null = null;
+    let waitBand: string | null = null;
     let totalPatients: number | null = null;
 
     for (const text of cellTexts.slice(1)) {
       if (text === "CLOSED" || text === "-" || text === "No data") continue;
-      const parsed = parseWaitText(text);
-      if (parsed !== null && waitMinutes === null) {
-        waitMinutes = parsed;
+      const parsed = parseWaitDetailed(text);
+      if (parsed.minutes !== null && waitMinutes === null) {
+        waitMinutes = parsed.minutes;
+        waitBand = parsed.band;
         continue;
       }
       const num = parseInt(text);
@@ -184,6 +189,7 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
       hospitalSlug: mapping.slug,
       hospitalName: mapping.name,
       waitMinutes,
+      waitBand,
       totalPatients,
       type: mapping.type,
     });
@@ -208,12 +214,16 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
       dataNumbers = sectionEl.find(".data-item").map((_j, el) => $(el).text().trim()).get().filter(Boolean);
     }
     let waitMinutes: number | null = null;
+    let waitBand: string | null = null;
     let patientsWaiting: number | null = null;
 
     for (const text of dataNumbers) {
-      const parsed = parseWaitText(text);
-      if (parsed !== null) {
-        if (waitMinutes === null) waitMinutes = parsed;
+      const parsed = parseWaitDetailed(text);
+      if (parsed.minutes !== null) {
+        if (waitMinutes === null) {
+          waitMinutes = parsed.minutes;
+          waitBand = parsed.band;
+        }
         continue;
       }
       const num = parseInt(text.replace(/[^\d]/g, ""));
@@ -234,6 +244,7 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
         hospitalSlug: mapping.slug,
         hospitalName: mapping.name,
         waitMinutes,
+        waitBand,
         patientsWaiting,
         type: mapping.type,
       });
@@ -300,12 +311,19 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
     const mapping = config.hospitals[0];
     const pageText = $("body").text();
     let waitMinutes: number | null = null;
+    let waitBand: string | null = null;
 
     const triageEl = $("[class*='AverageWaitTime']:not([class*='AverageWaitTime2']), [class*='averageWaitTime']:not([class*='averageWaitTime2'])").first();
-    if (triageEl.length) waitMinutes = parseWaitText(triageEl.text());
+    if (triageEl.length) ({ minutes: waitMinutes, band: waitBand } = parseWaitDetailed(triageEl.text()));
 
-    if (waitMinutes === null) waitMinutes = parseWaitNearLabel(pageText);
-    if (waitMinutes === null) waitMinutes = parseWaitText(pageText);
+    if (waitMinutes === null) {
+      waitMinutes = parseWaitNearLabel(pageText);
+      const over = pageText.match(/(?:wait(?:ing)?\s+(?:time\s+)?to\s+be\s+seen|current\s+wait)[^]*?(?:over|more than)\s+(\d+)\s*(?:hours?|hrs?)/i);
+      if (waitMinutes !== null && over && waitMinutes === parseInt(over[1]) * 60 + 30) {
+        waitBand = `Over ${over[1]} hour${over[1] === "1" ? "" : "s"}`;
+      }
+    }
+    if (waitMinutes === null) ({ minutes: waitMinutes, band: waitBand } = parseWaitDetailed(pageText));
     let totalPatients: number | null = null;
 
     const patientMatch = pageText.match(/(\d+)\s*patient/i);
@@ -316,6 +334,7 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
         hospitalSlug: mapping.slug,
         hospitalName: mapping.name,
         waitMinutes,
+        waitBand,
         totalPatients,
         type: mapping.type,
       });
@@ -323,7 +342,7 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
     return results;
   }
 
-  interface EmbeddedCandidate { slug: string; name: string; wait: number; type?: "AE" | "MIU" | "UTC"; len: number }
+  interface EmbeddedCandidate { slug: string; name: string; wait: number; band: string | null; type?: "AE" | "MIU" | "UTC"; len: number }
   const candidates: EmbeddedCandidate[] = [];
 
   for (const mapping of config.hospitals) {
@@ -332,11 +351,11 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
       const text = $(el).text();
       if (!text.toLowerCase().includes(mapping.siteKey.toLowerCase())) return;
 
-      const waitMinutes = parseWaitText(text);
+      const { minutes: waitMinutes, band } = parseWaitDetailed(text);
       if (waitMinutes !== null) {
         candidates.push({
           slug: mapping.slug, name: mapping.name,
-          wait: waitMinutes, type: mapping.type, len: text.length,
+          wait: waitMinutes, band, type: mapping.type, len: text.length,
         });
       }
     });
@@ -351,6 +370,7 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
       hospitalSlug: c.slug,
       hospitalName: c.name,
       waitMinutes: c.wait,
+      waitBand: c.band,
       type: c.type,
     });
   }
@@ -399,7 +419,7 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
 
   const norm = (s: string) => s.toLowerCase().replace(/[‘’′`]/g, "'");
 
-  interface Candidate { text: string; slug: string; name: string; wait: number; type?: "AE" | "MIU" | "UTC"; len: number; closed: boolean }
+  interface Candidate { text: string; slug: string; name: string; wait: number; band: string | null; type?: "AE" | "MIU" | "UTC"; len: number; closed: boolean }
   const candidates: Candidate[] = [];
 
   for (const selector of selectors) {
@@ -410,7 +430,7 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
 
       for (const mapping of config.hospitals) {
         if (!normText.includes(norm(mapping.siteKey))) continue;
-        const waitMinutes = parseWaitText(text);
+        const { minutes: waitMinutes, band } = parseWaitDetailed(text);
         if (waitMinutes === null) continue;
         // Prefer an explicit status badge when the source publishes one.
         // Cornwall renders <span class="MIUWaits_Status_Open|MIUWaits_Status_Closed">
@@ -431,7 +451,7 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
         }
         candidates.push({
           text, slug: mapping.slug, name: mapping.name,
-          wait: waitMinutes, type: mapping.type, len: textLen, closed,
+          wait: waitMinutes, band, type: mapping.type, len: textLen, closed,
         });
       }
     });
@@ -481,6 +501,7 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
       hospitalSlug: c.slug,
       hospitalName: c.name,
       waitMinutes: c.wait,
+      waitBand: c.band,
       patientsWaiting: waitingMatch ? parseInt(waitingMatch[1]) : null,
       totalPatients: totalMatch ? parseInt(totalMatch[1]) : null,
       type: c.type,
@@ -504,41 +525,77 @@ export function parseGeneric(body: string, config: SourceConfig): ParsedWaitTime
   return results;
 }
 
+export interface ParsedWait {
+  minutes: number | null;
+  /** Human wording when the source gives a band, not an exact figure. */
+  band: string | null;
+}
+
+const fmtMins = (m: number) => {
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h} hr ${r} min` : `${h} hr`;
+};
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+
 export function parseWaitText(text: string): number | null {
-  if (!text) return null;
+  return parseWaitDetailed(text).minutes;
+}
+
+/**
+ * Parse a wait and, when the source publishes a band ("more than 5 hours",
+ * "2 hours - 2 hours 30 minutes", "less than 30 minutes"), return that band
+ * as display wording alongside a representative number. Both come from the
+ * same match so the label can never disagree with the figure.
+ */
+export function parseWaitDetailed(text: string): ParsedWait {
+  const exact = (m: number | null): ParsedWait => ({ minutes: m, band: null });
+  if (!text) return exact(null);
 
   const rangeMatch = text.match(/(\d+)\s*(?:hours?|hrs?)\s*(?:(\d+)\s*(?:minutes?|mins?))?\s*-\s*(\d+)\s*(?:hours?|hrs?)\s*(?:(\d+)\s*(?:minutes?|mins?))?/i);
   if (rangeMatch) {
     const low = parseInt(rangeMatch[1]) * 60 + (rangeMatch[2] ? parseInt(rangeMatch[2]) : 0);
     const high = parseInt(rangeMatch[3]) * 60 + (rangeMatch[4] ? parseInt(rangeMatch[4]) : 0);
-    return Math.round((low + high) / 2);
+    return { minutes: Math.round((low + high) / 2), band: `${fmtMins(low)} – ${fmtMins(high)}` };
   }
 
   const mixedRangeMatch = text.match(/(\d+)\s*(?:minutes?|mins?)\s*-\s*(\d+)\s*(?:hours?|hrs?)\s*(?:(\d+)\s*(?:minutes?|mins?))?/i);
   if (mixedRangeMatch) {
     const low = parseInt(mixedRangeMatch[1]);
     const high = parseInt(mixedRangeMatch[2]) * 60 + (mixedRangeMatch[3] ? parseInt(mixedRangeMatch[3]) : 0);
-    return Math.round((low + high) / 2);
+    return { minutes: Math.round((low + high) / 2), band: `${fmtMins(low)} – ${fmtMins(high)}` };
   }
 
   const hourMinMatch = text.match(/(\d+)\s*(?:hours?|hrs?|h)\s*(?:&amp;|&|,|and)?\s*(\d+)\s*(?:minutes?|mins?|m)/i);
-  if (hourMinMatch) return parseInt(hourMinMatch[1]) * 60 + parseInt(hourMinMatch[2]);
+  if (hourMinMatch) return exact(parseInt(hourMinMatch[1]) * 60 + parseInt(hourMinMatch[2]));
 
   const moreMatch = text.match(/(?:over|more than)\s+(\d+)\s*(?:hours?|hrs?)/i);
-  if (moreMatch) return parseInt(moreMatch[1]) * 60 + 30;
+  if (moreMatch) {
+    const n = parseInt(moreMatch[1]);
+    return { minutes: n * 60 + 30, band: `Over ${plural(n, "hour")}` };
+  }
 
   // Trailing "+" qualifier, e.g. Forth Valley's "12 hours +" — treat like
   // "more than N hours" rather than reporting an exact-looking figure.
   const plusMatch = text.match(/(\d+)\s*(?:hours?|hrs?)\s*\+/i);
-  if (plusMatch) return parseInt(plusMatch[1]) * 60 + 30;
+  if (plusMatch) {
+    const n = parseInt(plusMatch[1]);
+    return { minutes: n * 60 + 30, band: `Over ${plural(n, "hour")}` };
+  }
 
   const lessMatch = text.match(/(?:less than|under)\s+(\d+)\s*(?:hours?|hrs?)/i);
-  if (lessMatch) return Math.max(parseInt(lessMatch[1]) * 60 - 30, 15);
+  if (lessMatch) {
+    const n = parseInt(lessMatch[1]);
+    return { minutes: Math.max(n * 60 - 30, 15), band: `Under ${plural(n, "hour")}` };
+  }
 
   // "less than 30 minutes" (NCIC Penrith style) — don't report the ceiling
   // as if it were the exact wait.
   const lessMinsMatch = text.match(/(?:less than|under)\s+(\d+)\s*(?:minutes?|mins?)/i);
-  if (lessMinsMatch) return Math.max(parseInt(lessMinsMatch[1]) - 5, 5);
+  if (lessMinsMatch) {
+    const n = parseInt(lessMinsMatch[1]);
+    return { minutes: Math.max(n - 5, 5), band: `Under ${n} min` };
+  }
 
   // Scan every "N hours" occurrence and take the first plausible one (< 24h).
   // A single .match() would stop at the first hit, so an "Open 24 hours"
@@ -547,13 +604,13 @@ export function parseWaitText(text: string): number | null {
   // would fall through to null.
   for (const m of text.matchAll(/(\d+)\s*(?:hours?|hrs?|h)\b/gi)) {
     const hrs = parseInt(m[1]);
-    if (hrs >= 0 && hrs < 24) return hrs * 60;
+    if (hrs >= 0 && hrs < 24) return exact(hrs * 60);
   }
 
   const minsOnly = text.match(/(\d+)\s*(?:minutes?|mins?|m)\b/i);
-  if (minsOnly) return parseInt(minsOnly[1]);
+  if (minsOnly) return exact(parseInt(minsOnly[1]));
 
-  return null;
+  return exact(null);
 }
 
 function ensureTrust(db: ReturnType<typeof getDb>, config: SourceConfig): string {

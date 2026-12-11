@@ -14,6 +14,7 @@ const MAX_PLAUSIBLE_PATIENTS = 2000;
 export interface ReadingInput {
   hospitalId: string;
   waitMinutes: number | null;
+  waitBand?: string | null;
   patientsWaiting?: number | null;
   totalPatients?: number | null;
 }
@@ -58,12 +59,13 @@ export function recordReading(input: ReadingInput): ReadingResult {
 
   const db = getDb();
   db.prepare(
-    `INSERT INTO wait_readings (id, hospital_id, wait_minutes, patients_waiting, total_patients, source_timestamp, freshness)
-     VALUES (?, ?, ?, ?, ?, datetime('now'), 'live')`
+    `INSERT INTO wait_readings (id, hospital_id, wait_minutes, wait_band, patients_waiting, total_patients, source_timestamp, freshness)
+     VALUES (?, ?, ?, ?, ?, ?, datetime('now'), 'live')`
   ).run(
     generateId(),
     input.hospitalId,
     wait === null ? null : Math.round(wait),
+    wait === null ? null : (input.waitBand ?? null),
     sanitizeCount(input.patientsWaiting, MAX_PLAUSIBLE_PATIENTS),
     sanitizeCount(input.totalPatients, MAX_PLAUSIBLE_PATIENTS)
   );

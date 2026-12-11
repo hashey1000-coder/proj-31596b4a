@@ -103,7 +103,7 @@ export function HospitalHistory({
                   </td>
                   <td className="py-2.5 pl-3 text-right font-medium text-gray-900 whitespace-nowrap">
                     {r.wait_minutes !== null
-                      ? formatWaitTime(r.wait_minutes)
+                      ? (r.wait_band ?? formatWaitTime(r.wait_minutes))
                       : "—"}
                   </td>
                   <td className="py-2.5 pl-3 text-right">

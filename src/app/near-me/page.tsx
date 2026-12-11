@@ -23,6 +23,7 @@ export default function NearMePage() {
       region: h.region,
       type: h.type,
       wait_minutes: h.wait_minutes,
+      wait_band: h.wait_band,
       patients_waiting: h.patients_waiting,
       // Unified official-statistics fallback (Scotland + Wales + England),
       // only when there is no live wait.
