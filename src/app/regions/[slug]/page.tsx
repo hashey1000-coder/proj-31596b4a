@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageTrust } from "@/components/PageTrust";
+import { getTowns } from "@/lib/data/towns";
 import { notFound } from "next/navigation";
 import { getHospitalsByRegion, getRegions, getNationalStats } from "@/lib/data/hospitals";
 import { formatWaitTime, waitSeverity, severityDotColor } from "@/lib/utils";
@@ -157,6 +158,27 @@ export default async function RegionPage({
           );
         })}
       </div>
+      {(() => {
+        const towns = getTowns().filter((t) => t.region === region);
+        if (towns.length < 2) return null;
+        return (
+          <div className="mt-10">
+            <h2 className="text-lg font-semibold text-gray-900 mb-3">Towns in {region}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {towns.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={`/towns/${t.slug}`}
+                    className="inline-block rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 hover:border-[#005EB8] hover:text-[#005EB8]"
+                  >
+                    A&E near {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
       <PageTrust />
     </div>
   );

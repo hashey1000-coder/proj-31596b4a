@@ -20,6 +20,7 @@ import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
 import { WaitTrendChart } from "@/components/WaitTrendChart";
 import { PageTrust } from "@/components/PageTrust";
+import { townSlug } from "@/lib/data/towns";
 import { HOSPITAL_DESCRIPTIONS } from "@/lib/hospital-descriptions";
 import type { Metadata } from "next";
 
@@ -367,7 +368,12 @@ export default async function HospitalDetailPage({
                 <div>
                   <dt className="text-gray-500">City</dt>
                   <dd className="text-gray-900 mt-0.5">
-                    {hospital.city}
+                    <Link
+                      href={`/towns/${townSlug(hospital.city)}`}
+                      className="text-[#005EB8] hover:underline"
+                    >
+                      {hospital.city}
+                    </Link>
                     {hospital.postcode ? `, ${hospital.postcode}` : ""}
                   </dd>
                 </div>
@@ -580,6 +586,14 @@ export default async function HospitalDetailPage({
                   );
                 })}
               </div>
+              {hospital.city && (
+                <Link
+                  href={`/towns/${townSlug(hospital.city)}`}
+                  className="mt-4 block text-center text-sm text-[#005EB8] hover:underline"
+                >
+                  All A&E and urgent care near {hospital.city} &rarr;
+                </Link>
+              )}
               <Link
                 href={`/compare/?h=${[hospital.slug, ...nearby.slice(0, 3).map((h) => h.slug)].join(",")}`}
                 className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#005EB8] text-white px-4 py-2.5 text-sm font-semibold hover:bg-[#00529E] transition-colors"

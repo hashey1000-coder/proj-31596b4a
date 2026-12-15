@@ -53,7 +53,17 @@ function loadLeaflet(): Promise<void> {
   });
 }
 
-export function HospitalsMap({ hospitals }: { hospitals: MapHospital[] }) {
+export function HospitalsMap({
+  hospitals,
+  focus,
+  compact = false,
+}: {
+  hospitals: MapHospital[];
+  /** Zoom to these markers plus this point (e.g. a town centre) instead of the whole UK. */
+  focus?: { lat: number; lng: number; label: string };
+  /** Shorter map for embedding in another page. */
+  compact?: boolean;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
@@ -131,6 +141,22 @@ export function HospitalsMap({ hospitals }: { hospitals: MapHospital[] }) {
           );
         }
 
+        if (focus) {
+          // A small blue dot for the town centre; no image assets needed.
+          L.circleMarker([focus.lat, focus.lng], {
+            radius: 5,
+            color: "#005EB8",
+            weight: 2,
+            fillColor: "#ffffff",
+            fillOpacity: 1,
+            interactive: false,
+          })
+            .addTo(map)
+            .bindTooltip(focus.label, { permanent: true, direction: "top", offset: [0, -6] });
+          const pts = [[focus.lat, focus.lng], ...hospitals.map((h) => [h.lat, h.lng])];
+          map.fitBounds(pts, { padding: [30, 30], maxZoom: 13, animate: false });
+        }
+
         if (!cancelled) setStatus("ready");
       })
       .catch(() => {
@@ -141,14 +167,14 @@ export function HospitalsMap({ hospitals }: { hospitals: MapHospital[] }) {
       cancelled = true;
       if (map) map.remove();
     };
-  }, [hospitals]);
+  }, [hospitals, focus]);
 
   return (
     <div>
       <div className="relative rounded-2xl overflow-hidden border border-gray-200">
         <div
           ref={containerRef}
-          className="h-[58vh] min-h-[360px] sm:h-[70vh] w-full bg-gray-100 z-0"
+          className={`${compact ? "h-[340px] sm:h-[400px]" : "h-[58vh] min-h-[360px] sm:h-[70vh]"} w-full bg-gray-100 z-0`}
         />
         {status === "loading" && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-50/80 pointer-events-none">

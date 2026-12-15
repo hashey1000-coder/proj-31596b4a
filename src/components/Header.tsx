@@ -1,19 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-const NAV_ITEMS = [
-  { label: "Home", href: "/" },
-  { label: "Hospitals", href: "/hospitals" },
-  { label: "Compare", href: "/compare" },
-  { label: "Map", href: "/map" },
-  { label: "Regions", href: "/regions" },
-  { label: "Statistics", href: "/statistics" },
-  { label: "Guides", href: "/guides" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Near Me", href: "/near-me" },
+interface NavLink {
+  label: string;
+  href: string;
+  description?: string;
+}
+type NavEntry = NavLink | { label: string; items: NavLink[] };
+
+const HELP_ITEMS: NavLink[] = [
+  { label: "Guides", href: "/guides", description: "What to expect and what to bring" },
+  { label: "A&E or urgent care?", href: "/guides/ae-or-utc", description: "Which one to go to" },
+  { label: "NHS 111", href: "/guides/nhs-111-guide", description: "When to call and what happens" },
+  { label: "FAQ", href: "/faq", description: "How our data works" },
 ];
+
+// "Near me" is the highlighted button beside the menu, so it isn't repeated here.
+const NAV: NavEntry[] = [
+  { label: "Hospitals", href: "/hospitals" },
+  { label: "Towns", href: "/towns" },
+  { label: "Regions", href: "/regions" },
+  { label: "Map", href: "/map" },
+  { label: "Compare", href: "/compare" },
+  { label: "Statistics", href: "/statistics" },
+  { label: "Help", items: HELP_ITEMS },
+];
+
+const MOBILE_GROUPS: { label: string; items: NavLink[] }[] = [
+  {
+    label: "Find A&E",
+    items: [
+      { label: "Near me", href: "/near-me" },
+      { label: "All hospitals A–Z", href: "/hospitals" },
+      { label: "By town", href: "/towns" },
+      { label: "By region", href: "/regions" },
+      { label: "Map", href: "/map" },
+    ],
+  },
+  {
+    label: "Compare & data",
+    items: [
+      { label: "Compare", href: "/compare" },
+      { label: "Statistics", href: "/statistics" },
+    ],
+  },
+  { label: "Help", items: HELP_ITEMS },
+];
+
+function isActive(pathname: string, href: string): boolean {
+  const p = pathname.replace(/\/$/, "") || "/";
+  return href === "/" ? p === "/" : p === href || p.startsWith(`${href}/`);
+}
+
+function NavDropdown({
+  label,
+  items,
+  pathname,
+}: {
+  label: string;
+  items: NavLink[];
+  pathname: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = items.some((i) => isActive(pathname, i.href));
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative group"
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => {
+        // Tabbing out of the menu closes it.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className={`inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+          active ? "text-[#005EB8] bg-blue-50" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+        }`}
+      >
+        {label}
+        <svg className="w-3.5 h-3.5 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {/* Always in the HTML (crawlable); shown on hover, or opened with click/Enter/Space. */}
+      <div
+        className={`${open ? "block" : "hidden"} group-hover:block absolute left-0 top-full pt-2 z-50`}
+      >
+        <ul className="w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className={`block rounded-lg px-3 py-2 hover:bg-gray-50 ${
+                  isActive(pathname, item.href) ? "bg-blue-50" : ""
+                }`}
+              >
+                <span className="block text-sm font-medium text-gray-900">{item.label}</span>
+                {item.description && (
+                  <span className="block text-xs text-gray-500 mt-0.5">{item.description}</span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 const COUNTRIES = [
   { label: "England", href: "/regions" },
@@ -24,6 +143,7 @@ const COUNTRIES = [
 
 export function Header({ builtAt }: { builtAt?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname() || "/";
 
   // The page is rebuilt every ~30 min; if this copy is much older than that,
   // the feeds indicator must not claim to be live. Ticks once a minute.
@@ -92,19 +212,37 @@ export function Header({ builtAt }: { builtAt?: string }) {
             <span className="text-lg font-medium text-gray-400">UK</span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+            {NAV.map((entry) =>
+              "items" in entry ? (
+                <NavDropdown key={entry.label} label={entry.label} items={entry.items} pathname={pathname} />
+              ) : (
+                <Link
+                  key={entry.href}
+                  href={entry.href}
+                  className={`whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    isActive(pathname, entry.href)
+                      ? "text-[#005EB8] bg-blue-50"
+                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                  }`}
+                >
+                  {entry.label}
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/near-me"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#005EB8] text-white hover:bg-[#00529E] transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              Near me
+            </Link>
             <a
               href="https://www.nhs.uk"
               target="_blank"
@@ -144,15 +282,29 @@ export function Header({ builtAt }: { builtAt?: string }) {
       {menuOpen && (
         <div id="mobile-menu" className="lg:hidden border-t border-gray-200 bg-white">
           <div className="px-4 py-4 space-y-1">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
-              >
-                {item.label}
-              </Link>
+            <Link
+              href="/"
+              onClick={() => setMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              Home
+            </Link>
+            {MOBILE_GROUPS.map((group) => (
+              <div key={group.label} className="pt-3 border-t border-gray-100 mt-3">
+                <p className="px-3 text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">
+                  {group.label}
+                </p>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             ))}
             <div className="pt-3 border-t border-gray-100 mt-3">
               <p className="px-3 text-xs text-gray-400 font-medium uppercase tracking-wider mb-2">

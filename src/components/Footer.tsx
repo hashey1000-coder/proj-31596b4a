@@ -92,6 +92,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/towns" className="hover:text-white transition-colors">
+                  A&E by town
+                </Link>
+              </li>
+              <li>
                 <Link href="/compare" className="hover:text-white transition-colors">
                   Compare hospitals
                 </Link>

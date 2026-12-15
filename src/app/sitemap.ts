@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllHospitalsWithWaits, getRegions } from "@/lib/data/hospitals";
 import { GUIDES } from "@/lib/guides";
+import { getTowns } from "@/lib/data/towns";
 
 export const dynamic = "force-static";
 
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/map/`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
     { url: `${baseUrl}/compare/`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${baseUrl}/regions/`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${baseUrl}/towns/`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/near-me/`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/statistics/`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${baseUrl}/guides/`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
@@ -55,5 +57,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...hospitalPages, ...regionPages, ...guidePages];
+  const townPages: MetadataRoute.Sitemap = getTowns().map((t) => ({
+    url: `${baseUrl}/towns/${t.slug}/`,
+    lastModified: now,
+    changeFrequency: "hourly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...hospitalPages, ...regionPages, ...townPages, ...guidePages];
 }

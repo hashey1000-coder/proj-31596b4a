@@ -14,6 +14,14 @@ import { SearchBar } from "@/components/SearchBar";
 import { DemandHeatmap } from "@/components/DemandHeatmap";
 import { FAQ } from "@/components/FAQ";
 import { FAQ_ITEMS } from "@/lib/faq-data";
+import { getTowns } from "@/lib/data/towns";
+
+// Largest places first, for the homepage's town shortcuts.
+const POPULAR_TOWNS = [
+  "London", "Birmingham", "Manchester", "Leeds", "Liverpool", "Glasgow",
+  "Edinburgh", "Bristol", "Sheffield", "Cardiff", "Belfast", "Newcastle upon Tyne",
+  "Nottingham", "Leicester", "Coventry", "Southampton",
+];
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -351,6 +359,42 @@ export default function HomePage() {
             );
           })}
         </div>
+
+        {/* Town shortcuts */}
+        {(() => {
+          const towns = getTowns();
+          const popular = POPULAR_TOWNS.map((n) => towns.find((t) => t.name === n)).filter(
+            (t): t is NonNullable<typeof t> => Boolean(t)
+          );
+          return (
+            <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+              <h3 className="font-semibold text-gray-900">Find A&E and urgent care near your town</h3>
+              <p className="text-sm text-gray-600 mt-1 mb-4">
+                Every department within 20 miles, with live waits, distances and opening hours.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {popular.map((t) => (
+                  <li key={t.slug}>
+                    <Link
+                      href={`/towns/${t.slug}`}
+                      className="inline-block rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-gray-700 hover:border-[#005EB8] hover:text-[#005EB8] transition-colors"
+                    >
+                      {t.name}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href="/towns"
+                    className="inline-block rounded-full bg-[#005EB8] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#00529E] transition-colors"
+                  >
+                    All {towns.length} towns &rarr;
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Demand Heatmap */}
