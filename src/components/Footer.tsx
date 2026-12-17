@@ -97,6 +97,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/urgent-treatment-centres" className="hover:text-white transition-colors">
+                  Urgent treatment centres
+                </Link>
+              </li>
+              <li>
+                <Link href="/minor-injury-units" className="hover:text-white transition-colors">
+                  Minor injury units
+                </Link>
+              </li>
+              <li>
                 <Link href="/compare" className="hover:text-white transition-colors">
                   Compare hospitals
                 </Link>

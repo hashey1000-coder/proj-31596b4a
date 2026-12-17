@@ -161,7 +161,7 @@ export async function generateMetadata({
   const p = buildPage(town);
   const nearest = p.units[0];
   return {
-    title: `A&E and Urgent Care near ${town.name} — Live Waits`,
+    title: `A&E Waiting Times ${town.name} — Live A&E & Urgent Care Waits Near You`,
     description: `Live waiting times at ${countsPhrase(p.units)} within ${TOWN_RADIUS_MILES} miles of ${town.name}${nearest ? `, including ${nearest.name} (${fmtMiles(nearest.miles)})` : ""}. Distances, opening hours and the quickest option right now.`,
     alternates: { canonical: `/towns/${slug}/` },
   };
@@ -233,8 +233,9 @@ export default async function TownPage({
       </nav>
 
       <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        A&E and urgent care near {town.name}
+        A&E waiting times in {town.name}
       </h1>
+      <p className="text-lg text-gray-700 mb-2">Live A&E and urgent care waits in and near {town.name}</p>
       <p className="text-gray-600 mb-1">
         {p.units.length > 1 ? (
           <>

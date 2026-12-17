@@ -34,8 +34,8 @@ export async function generateMetadata({
   const region = slugToRegion(slug);
   if (!region) return { title: "Region Not Found" };
   return {
-    title: `${region} — Live A&E Wait Times`,
-    description: `Current A&E waiting times at NHS hospitals in ${region}.`,
+    title: `A&E Waiting Times ${region} — Live Waits at Every Hospital`,
+    description: `Live A&E, urgent treatment centre and minor injury unit waiting times across ${region}, updated every 30 minutes from each NHS trust's own feed. Find the shortest wait near you.`,
     alternates: { canonical: `/regions/${slug}/` },
   };
 }
@@ -81,11 +81,24 @@ export default async function RegionPage({
       </nav>
 
       <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        {region} — Live A&E Wait Times
+        A&E waiting times in {region}
       </h1>
       <p className="text-gray-600 mb-2">
-        {hospitals.length} A&E department{hospitals.length !== 1 ? "s" : ""}{" "}
-        tracked in {region}.
+        Live waits at{" "}
+        {(
+          [
+            ["AE", "A&E department", "A&E departments"],
+            ["UTC", "urgent treatment centre", "urgent treatment centres"],
+            ["MIU", "minor injury unit", "minor injury units"],
+          ] as const
+        )
+          .map(([t, one, many]) => {
+            const n = hospitals.filter((h) => h.type === t).length;
+            return n ? `${n} ${n === 1 ? one : many}` : null;
+          })
+          .filter(Boolean)
+          .join(", ")}{" "}
+        in {region}, sorted shortest first.
       </p>
       {avgWait !== null && (
         <p className="text-sm text-gray-500 mb-8">

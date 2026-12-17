@@ -308,3 +308,74 @@ export function getRegions(): { region: string; country: string; count: number }
     )
     .all() as { region: string; country: string; count: number }[];
 }
+
+export interface WaitPatterns {
+  /** Mean wait (minutes) for each UK-local hour 0–23; null where too few readings. */
+  byHour: (number | null)[];
+  /** Mean wait for each weekday, Monday first; null where too few readings. */
+  byDay: (number | null)[];
+  readingCount: number;
+  daysCovered: number;
+  /** Today's (UK date) longest and shortest readings so far. */
+  todayMax: number | null;
+  todayMin: number | null;
+}
+
+const LONDON_PARTS = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+  weekday: "short",
+});
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function londonParts(utc: string) {
+  // scraped_at is stored as SQLite UTC "YYYY-MM-DD HH:MM:SS".
+  const d = new Date(utc.includes("T") ? utc : utc.replace(" ", "T") + "Z");
+  const p = Object.fromEntries(LONDON_PARTS.formatToParts(d).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), dow: WEEKDAYS.indexOf(p.weekday) };
+}
+
+/**
+ * Typical wait by hour of day and day of week, computed from this unit's own
+ * stored live readings (up to `days` back). Buckets with fewer than
+ * `minPerBucket` readings are null so a single odd reading never becomes a
+ * "pattern". Returns null when there is not enough history to say anything.
+ */
+export function getHospitalWaitPatterns(
+  hospitalId: string,
+  days: number = 28,
+  minPerBucket: number = 3
+): WaitPatterns | null {
+  const rows = getDb()
+    .prepare(
+      `SELECT wait_minutes, scraped_at FROM wait_readings
+       WHERE hospital_id = ? AND wait_minutes IS NOT NULL
+         AND scraped_at >= datetime('now', ?)`
+    )
+    .all(hospitalId, `-${days} days`) as { wait_minutes: number; scraped_at: string }[];
+  if (rows.length < 24) return null;
+
+  const hourSum = Array(24).fill(0), hourN = Array(24).fill(0);
+  const daySum = Array(7).fill(0), dayN = Array(7).fill(0);
+  const dates = new Set<string>();
+  const today = londonParts(new Date().toISOString()).date;
+  let todayMax: number | null = null, todayMin: number | null = null;
+  for (const r of rows) {
+    const p = londonParts(r.scraped_at);
+    dates.add(p.date);
+    hourSum[p.hour] += r.wait_minutes; hourN[p.hour]++;
+    daySum[p.dow] += r.wait_minutes; dayN[p.dow]++;
+    if (p.date === today) {
+      todayMax = todayMax === null ? r.wait_minutes : Math.max(todayMax, r.wait_minutes);
+      todayMin = todayMin === null ? r.wait_minutes : Math.min(todayMin, r.wait_minutes);
+    }
+  }
+  const mean = (s: number[], n: number[]) => s.map((v, i) => (n[i] >= minPerBucket ? Math.round(v / n[i]) : null));
+  const byHour = mean(hourSum, hourN);
+  if (byHour.filter((v) => v !== null).length < 12) return null;
+  return { byHour, byDay: mean(daySum, dayN), readingCount: rows.length, daysCovered: dates.size, todayMax, todayMin };
+}

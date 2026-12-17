@@ -188,6 +188,28 @@ async function main() {
     if (res.changes > 0) console.log(`  Corrected ${c.slug}.${c.column} → ${c.value}`);
   }
 
+  // Contact details and alternative names, backfilled from OpenStreetMap
+  // hospital records (see data/hospital-details.json, "source" per entry).
+  // Only fills fields that are empty, so hand-curated values always win.
+  const detailsPath = path.join(process.cwd(), "data", "hospital-details.json");
+  if (fs.existsSync(detailsPath)) {
+    const details = JSON.parse(fs.readFileSync(detailsPath, "utf-8")) as Record<
+      string,
+      { address?: string; postcode?: string; phone?: string; aliases?: string }
+    >;
+    let filled = 0;
+    for (const [slug, d] of Object.entries(details)) {
+      for (const col of ["address", "postcode", "phone", "aliases"] as const) {
+        const v = d[col];
+        if (!v) continue;
+        filled += db
+          .prepare(`UPDATE hospitals SET ${col} = ?, updated_at = datetime('now') WHERE slug = ? AND (${col} IS NULL OR ${col} = '')`)
+          .run(v, slug).changes;
+      }
+    }
+    if (filled > 0) console.log(`  Backfilled ${filled} contact/alias fields`);
+  }
+
   // Earlier scraper versions stored one-off notices ("Open: Reopening at 5.",
   // "Open: Closing at 7pm on Monday 16 November.") as permanent opening hours.
   // Clear them; the scraper now refills from the unit's regular hours.
@@ -238,9 +260,11 @@ async function main() {
     for (const d of degraded) console.warn(`::warning::${d}`);
   }
 
-  // Prune readings older than 7 days to keep DB size manageable
+  // Prune readings older than 35 days. Four weeks of history feeds the
+  // hour-of-day / day-of-week "busiest times" charts (getHospitalWaitPatterns);
+  // ~65 live units x 48 readings/day x 35 days is ~110k rows, well within SQLite.
   const pruned = db
-    .prepare("DELETE FROM wait_readings WHERE scraped_at < datetime('now', '-7 days')")
+    .prepare("DELETE FROM wait_readings WHERE scraped_at < datetime('now', '-35 days')")
     .run();
   console.log(`  Pruned ${pruned.changes} old readings`);
 

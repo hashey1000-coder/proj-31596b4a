@@ -35,6 +35,8 @@ const MOBILE_GROUPS: { label: string; items: NavLink[] }[] = [
     items: [
       { label: "Near me", href: "/near-me" },
       { label: "All hospitals A–Z", href: "/hospitals" },
+      { label: "Urgent treatment centres", href: "/urgent-treatment-centres" },
+      { label: "Minor injury units", href: "/minor-injury-units" },
       { label: "By town", href: "/towns" },
       { label: "By region", href: "/regions" },
       { label: "Map", href: "/map" },

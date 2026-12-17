@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   getHospitalBySlug,
   getHospitalReadings,
+  getHospitalWaitPatterns,
   getAllHospitalsWithWaits,
   getNationalStats,
 } from "@/lib/data/hospitals";
@@ -19,6 +20,7 @@ import {
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
 import { WaitTrendChart } from "@/components/WaitTrendChart";
+import { WaitPatterns } from "@/components/WaitPatterns";
 import { PageTrust } from "@/components/PageTrust";
 import { townSlug } from "@/lib/data/towns";
 import { HOSPITAL_DESCRIPTIONS } from "@/lib/hospital-descriptions";
@@ -42,8 +44,8 @@ export async function generateMetadata({
     hospital.type === "UTC" ? "UTC" : hospital.type === "MIU" ? "MIU" : "A&E";
   const imageUrl = optimizedImageUrl(getHospitalImage(slug) || hospital.image_url);
   return {
-    title: `${hospital.name} — Current ${dept} Queue & Department Info`,
-    description: `See the latest ${dept} queue length at ${hospital.name} in ${hospital.city}, sourced from ${hospital.trust_name}. Compare with nearby hospitals.`,
+    title: `${hospital.name} ${dept} Waiting Times — Live Wait Now`,
+    description: `Live ${dept} waiting time at ${hospital.name}${hospital.city ? ` in ${hospital.city}` : ""}${hospital.aliases ? ` (also known as ${hospital.aliases.split(",")[0].trim()})` : ""}, from ${hospital.trust_name}. Busiest times, nearby alternatives${hospital.address ? ", address" : ""}${hospital.phone ? " and phone" : ""}.`,
     alternates: { canonical: `/hospitals/${slug}/` },
     openGraph: imageUrl ? { images: [{ url: imageUrl }] } : undefined,
   };
@@ -61,6 +63,8 @@ export default async function HospitalDetailPage({
   const readings = getHospitalReadings(hospital.id, 24);
   // A wider window for the trend chart than the 24-hour detail table.
   const trendReadings = getHospitalReadings(hospital.id, 168);
+  // Hour-of-day / day-of-week averages from up to 4 weeks of stored readings.
+  const patterns = getHospitalWaitPatterns(hospital.id, 28);
   const severity = waitSeverity(hospital.wait_minutes);
 
   const allHospitals = getAllHospitalsWithWaits();
@@ -169,13 +173,13 @@ export default async function HospitalDetailPage({
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="flex-1">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-              {hospital.name} — Current{" "}
+              {hospital.name}{" "}
               {hospital.type === "UTC"
                 ? "UTC"
                 : hospital.type === "MIU"
                   ? "MIU"
                   : "A&E"}{" "}
-              Queue
+              Waiting Times
             </h1>
 
             {/* Also known as */}
@@ -441,6 +445,9 @@ export default async function HospitalDetailPage({
 
           {/* Wait-time trend */}
           <WaitTrendChart readings={trendReadings} hospitalName={hospital.name} />
+
+          {/* Busiest / quietest times */}
+          {patterns && <WaitPatterns patterns={patterns} hospitalName={hospital.name} />}
 
           {/* 24-Hour History */}
           {readings.length > 0 && (
