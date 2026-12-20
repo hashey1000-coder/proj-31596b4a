@@ -359,6 +359,9 @@ export default async function HospitalDetailPage({
             </div>
           )}
 
+          {/* Only after About, so it never stacks directly under the leaderboard */}
+          {descriptionParas.length > 0 && <AdRepeater />}
+
           {/* Hospital Details */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -536,6 +539,8 @@ export default async function HospitalDetailPage({
               </div>
             </div>
           )}
+
+          {hospitalFaqs.length > 0 && <AdRepeater />}
         </div>
 
         {/* Right Column */}
