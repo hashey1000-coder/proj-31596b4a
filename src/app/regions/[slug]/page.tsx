@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import { getTowns } from "@/lib/data/towns";
 import { notFound } from "next/navigation";
@@ -106,6 +107,8 @@ export default async function RegionPage({
         </p>
       )}
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {sorted.map((hospital) => {
           const severity = waitSeverity(hospital.wait_minutes);
@@ -171,6 +174,7 @@ export default async function RegionPage({
           );
         })}
       </div>
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-10" />
       {(() => {
         const towns = getTowns().filter((t) => t.region === region);
         if (towns.length < 2) return null;
@@ -192,6 +196,7 @@ export default async function RegionPage({
           </div>
         );
       })()}
+      <AdRepeater className="mt-10" />
       <PageTrust />
     </div>
   );

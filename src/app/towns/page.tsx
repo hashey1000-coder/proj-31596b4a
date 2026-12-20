@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import type { Metadata } from "next";
 import { PageTrust } from "@/components/PageTrust";
 import { getTowns, TOWN_RADIUS_MILES } from "@/lib/data/towns";
@@ -30,8 +32,13 @@ export default function TownsIndexPage() {
         <Link href="/near-me" className="text-[#005EB8] hover:underline">use your location</Link>.
       </p>
 
-      {byCountry.map((g) => (
-        <section key={g.country} className="mb-8">
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+
+      {byCountry.map((g, i) => (
+        <Fragment key={g.country}>
+        {i === 1 && <AdSlot unit="Aewaittimes_Uk_In_Content" className="mb-8" />}
+        {i === 3 && <AdRepeater className="mb-8" />}
+        <section className="mb-8">
           <h2 className="text-lg font-semibold text-gray-900 mb-3">
             {g.country} <span className="text-sm font-normal text-gray-500">({g.towns.length})</span>
           </h2>
@@ -45,6 +52,7 @@ export default function TownsIndexPage() {
             ))}
           </ul>
         </section>
+        </Fragment>
       ))}
 
       <PageTrust />

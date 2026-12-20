@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import { getAllHospitalsWithWaits, getNationalStats, type HospitalWithWait } from "@/lib/data/hospitals";
 import { formatWaitTime, waitSeverity, severityDotColor } from "@/lib/utils";
@@ -111,10 +113,14 @@ export function UnitTypeHub({
         </section>
       )}
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-10" />
+
       <section className="mb-10">
         <h2 className="text-xl font-semibold text-gray-900 mb-3">All units by region</h2>
-        {regionList.map(([region, list]) => (
-          <div key={region} className="mb-6">
+        {regionList.map(([region, list], i) => (
+          <Fragment key={region}>
+          {i > 0 && i % 3 === 0 && <AdRepeater className="mb-6" />}
+          <div className="mb-6">
             <h3 className="text-base font-semibold text-gray-800 mb-2">
               {region !== "Other" ? (
                 <Link href={`/regions/${regionSlug(region)}`} className="hover:text-[#005EB8]">
@@ -131,8 +137,11 @@ export function UnitTypeHub({
               ))}
             </ul>
           </div>
+          </Fragment>
         ))}
       </section>
+
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mb-10" />
 
       <section className="mb-10 grid grid-cols-1 md:grid-cols-2 gap-4">
         {whenToUse.map((block) => (
@@ -146,6 +155,8 @@ export function UnitTypeHub({
           </div>
         ))}
       </section>
+
+      <AdRepeater className="mb-10" />
 
       <section className="mb-10">
         <h2 className="text-xl font-semibold text-gray-900 mb-3">Frequently asked questions</h2>

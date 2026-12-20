@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdSlot } from "@/components/AdSlot";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
@@ -342,9 +342,9 @@ export default async function HospitalDetailPage({
 
       <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-8">
         {/* Left Column */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="min-w-0 space-y-8">
           {/* About */}
           {descriptionParas.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -451,6 +451,8 @@ export default async function HospitalDetailPage({
           {/* Wait-time trend */}
           <WaitTrendChart readings={trendReadings} hospitalName={hospital.name} />
 
+          <AdRepeater />
+
           {/* Busiest / quietest times */}
           {patterns && <WaitPatterns patterns={patterns} hospitalName={hospital.name} />}
 
@@ -458,6 +460,8 @@ export default async function HospitalDetailPage({
           {readings.length > 0 && (
             <HospitalHistory readings={readings} hospitalName={hospital.name} />
           )}
+
+          {(patterns || readings.length > 0) && <AdRepeater />}
 
           {/* Regional context */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -510,6 +514,8 @@ export default async function HospitalDetailPage({
             )}
           </div>
 
+          <AdRepeater />
+
           {/* Hospital-specific FAQ */}
           {hospitalFaqs.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -534,6 +540,8 @@ export default async function HospitalDetailPage({
 
         {/* Right Column */}
         <div className="space-y-8">
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
+
           {/* Nearby Alternatives */}
           {nearby.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -628,8 +636,6 @@ export default async function HospitalDetailPage({
             </div>
           )}
 
-          <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
-
           {/* Queue colour guide */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-sm font-semibold text-gray-900 mb-3">
@@ -691,7 +697,7 @@ export default async function HospitalDetailPage({
             </p>
           </div>
 
-          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" />
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" className="xl:sticky xl:top-36" />
         </div>
       </div>
       <PageTrust />

@@ -248,6 +248,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <AdRepeater className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" />
+
       {/* Longest Queues */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6">
@@ -401,6 +403,8 @@ export default function HomePage() {
           );
         })()}
       </section>
+
+      <AdRepeater className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" />
 
       {/* Demand Heatmap */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

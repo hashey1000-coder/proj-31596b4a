@@ -1,5 +1,6 @@
 "use client";
 
+import { AdSlot } from "@/components/AdSlot";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { HospitalWithWait } from "@/lib/data/hospitals";
@@ -108,6 +109,8 @@ export function HospitalsTable({
           )}
         </div>
       </div>
+
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
 
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">

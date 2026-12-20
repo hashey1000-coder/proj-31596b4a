@@ -43,8 +43,8 @@ export default async function GuidePage({
         &rsaquo; {guide.title}
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <article className="lg:col-span-2">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-8">
+        <article className="min-w-0">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
             <div className="flex flex-wrap items-center gap-3 mb-4">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#005EB8]/10 text-[#005EB8]">
@@ -116,9 +116,11 @@ export default async function GuidePage({
             </Link>
           </div>
 
-          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" />
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" className="xl:sticky xl:top-36" />
         </aside>
       </div>
+
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mt-10" />
     </div>
   );
 }
@@ -154,10 +156,10 @@ function markdownToHtml(md: string): string {
 
     if (line.startsWith("## ")) {
       // Ad units between sections: the main in-content unit before the 2nd
-      // section, then a lazy repeater before every 3rd section after that.
+      // section, then a lazy repeater before every 2nd section after that.
       h2Count++;
       if (h2Count === 2) out.push(IN_CONTENT_HTML);
-      else if (h2Count > 2 && (h2Count - 2) % 3 === 0) out.push(REPEATER_HTML);
+      else if (h2Count > 2 && h2Count % 2 === 0) out.push(REPEATER_HTML);
       out.push(`<h2>${inlineFormat(line.slice(3))}</h2>`);
       i++;
       continue;

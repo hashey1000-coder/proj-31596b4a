@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/AdSlot";
 import { getAllHospitalsWithWaits, getNationalStats } from "@/lib/data/hospitals";
 import { PageTrust } from "@/components/PageTrust";
 import { HospitalsTable } from "@/components/HospitalsTable";
@@ -17,6 +18,7 @@ export default function HospitalsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
       <HospitalsTable hospitals={hospitals} nationalAvg={nationalAvg} />
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-10" />
       <PageTrust />
     </div>
   );

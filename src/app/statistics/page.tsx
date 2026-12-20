@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import {
   getNationalStats,
@@ -76,6 +77,8 @@ export default function StatisticsPage() {
         </div>
       </div>
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" />
+
       {/* Distribution */}
       <div className="bg-white rounded-2xl border border-gray-200 p-6">
         <h2 className="text-lg font-bold text-gray-900 mb-1">Wait Time Distribution</h2>
@@ -143,6 +146,8 @@ export default function StatisticsPage() {
         </div>
       )}
 
+      <AdSlot unit="Aewaittimes_Uk_In_Content" />
+
       {/* Shortest & Longest Tables */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -199,6 +204,8 @@ export default function StatisticsPage() {
           </div>
         </div>
       </div>
+
+      <AdRepeater />
 
       {/* Key Insights */}
       <div className="bg-white rounded-2xl border border-gray-200 p-6">

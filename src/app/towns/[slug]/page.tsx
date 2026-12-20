@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -341,11 +342,13 @@ export default async function TownPage({
         Departments near {town.name}
       </h2>
       <div className="space-y-3 mb-10">
-        {p.units.map((h) => {
+        {p.units.map((h, i) => {
           const severity = waitSeverity(h.wait_minutes);
           return (
+            <Fragment key={h.id}>
+            {/* Ad break mid-list on long lists */}
+            {i === 6 && p.units.length > 8 && <AdRepeater />}
             <Link
-              key={h.id}
               href={`/hospitals/${h.slug}`}
               className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 hover:shadow-md transition-shadow"
             >
@@ -385,9 +388,12 @@ export default async function TownPage({
                 )}
               </div>
             </Link>
+            </Fragment>
           );
         })}
       </div>
+
+      <AdRepeater className="mb-10" />
 
       {/* Where to go */}
       <h2 className="text-xl font-semibold text-gray-900 mb-3">Where to go near {town.name}</h2>
@@ -570,6 +576,8 @@ export default async function TownPage({
         </a>{" "}
         service finder.
       </p>
+
+      <AdRepeater className="mb-10" />
 
       {/* Internal links */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import type { Metadata } from "next";
 import { SITE_NAME, LAST_REVIEWED_DISPLAY } from "@/lib/site";
 
@@ -117,6 +118,8 @@ export default function DataSourcesPage() {
           </section>
         ))}
       </div>
+
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-8" />
 
       <div className="mt-8 space-y-6 text-gray-700 leading-relaxed">
         <section>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import type { Metadata } from "next";
 import { SITE_NAME, CONTACT_EMAIL, LAST_REVIEWED_DISPLAY } from "@/lib/site";
 
@@ -59,6 +60,8 @@ export default function AboutPage() {
             to the source so you can check it yourself.
           </p>
         </section>
+
+        <AdSlot unit="Aewaittimes_Uk_In_Content" />
 
         <section>
           <h2 className="text-xl font-semibold text-gray-900">

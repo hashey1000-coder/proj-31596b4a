@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import type { Metadata } from "next";
 import { getAllHospitalsWithWaits } from "@/lib/data/hospitals";
@@ -44,6 +45,8 @@ export default function MapPage() {
       <div className="mt-8">
         <HospitalsMap hospitals={hospitals} />
       </div>
+
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mt-8" />
 
       <p className="mt-6 text-xs text-gray-400 max-w-2xl">
         Live figures come straight from each trust&apos;s dashboard; where no

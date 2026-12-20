@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import { getRegions } from "@/lib/data/hospitals";
 import type { Metadata } from "next";
@@ -28,6 +29,8 @@ export default function RegionsPage() {
         that area.
       </p>
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {regions.map((r) => (
           <Link
@@ -43,6 +46,7 @@ export default function RegionsPage() {
           </Link>
         ))}
       </div>
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-10" />
       <PageTrust />
     </div>
   );

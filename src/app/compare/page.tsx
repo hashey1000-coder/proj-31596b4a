@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import type { Metadata } from "next";
 import { getAllHospitalsWithWaits } from "@/lib/data/hospitals";
@@ -48,6 +49,7 @@ export default function ComparePage() {
       <div className="mt-8">
         <CompareClient hospitals={hospitals} />
       </div>
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mt-10" />
       <PageTrust />
     </div>
   );

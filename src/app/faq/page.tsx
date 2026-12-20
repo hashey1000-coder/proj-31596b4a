@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { FAQ } from "@/components/FAQ";
 import type { Metadata } from "next";
 
@@ -31,12 +32,14 @@ export default function FAQPage() {
       </div>
 
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-8">
+        <div className="min-w-0">
           <FAQ />
+          <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-8" />
         </div>
 
         <aside className="space-y-6">
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="font-semibold text-gray-900 mb-4">Popular guides</h2>
             <div className="space-y-3">
@@ -71,6 +74,8 @@ export default function FAQPage() {
               urgent medical advice, call <strong>NHS 111</strong>.
             </p>
           </div>
+
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" className="xl:sticky xl:top-36" />
         </aside>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/AdSlot";
 import type { Metadata } from "next";
 import { getAllHospitalsWithWaits } from "@/lib/data/hospitals";
 import { NearMeClient } from "@/components/NearMeClient";
@@ -37,6 +38,7 @@ export default function NearMePage() {
     <>
       <NearMeClient hospitals={hospitals} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10">
+        <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-10" />
         <PageTrust className="mt-0" />
       </div>
     </>

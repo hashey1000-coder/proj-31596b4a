@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { GUIDES } from "@/lib/guides";
 import type { Metadata } from "next";
 
@@ -22,6 +23,8 @@ export default function GuidesPage() {
         </p>
       </div>
 
+
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-10" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {GUIDES.map((guide) => (
@@ -51,6 +54,8 @@ export default function GuidesPage() {
           </Link>
         ))}
       </div>
+
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mt-12" />
 
       <div className="mt-12 bg-blue-50 rounded-2xl border border-blue-200 p-8 text-center">
         <h2 className="text-xl font-bold text-gray-900 mb-2">Looking for a hospital right now?</h2>
