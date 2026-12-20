@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { PageTrust } from "@/components/PageTrust";
 import { formatUkTime } from "@/lib/utils";
 import type { Metadata } from "next";
@@ -138,6 +139,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" />
 
       {/* How It Works */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -312,6 +315,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" />
 
       {/* Explore by Area */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -520,6 +525,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <AdRepeater className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" />
 
       {/* FAQ */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

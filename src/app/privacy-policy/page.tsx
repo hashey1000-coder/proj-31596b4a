@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL, CONTACT_EMAIL, LAST_REVIEWED_DISPLAY } from "@/lib/site";
+import { SITE_NAME, SITE_URL, CONTACT_EMAIL, POLICY_UPDATED_DISPLAY } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -57,6 +57,14 @@ export default function PrivacyPolicyPage() {
               Google on our behalf.
             </li>
             <li>
+              <strong>Advertising data.</strong> With your consent, ads are shown
+              through our advertising partner Advergic and the ad networks it
+              works with, including Google. To choose and measure ads they may
+              collect your IP address, device and browser details, the page you
+              are viewing, and cookie or device identifiers. Without your consent,
+              no ad script is loaded.
+            </li>
+            <li>
               <strong>Postcode searches.</strong> If you search by postcode, that
               postcode is sent to the third-party service{" "}
               <a href="https://postcodes.io" target="_blank" rel="noopener noreferrer" className="text-[#005EB8] hover:underline">
@@ -78,10 +86,10 @@ export default function PrivacyPolicyPage() {
             Cookies &amp; similar technologies
           </h2>
           <p className="mt-3">
-            We use cookies and similar technologies for analytics and, where
-            enabled, advertising. Non-essential cookies are only set after you
-            consent through our cookie banner, and you can change your choice at
-            any time. For the full list and how to control them, see our{" "}
+            We use cookies and similar technologies for analytics and
+            advertising. Non-essential cookies are only set after you consent
+            through our cookie banner, and you can change your choice at any time
+            using the Cookie settings link at the bottom of every page. For the full list and how to control them, see our{" "}
             <Link href="/cookie-policy" className="text-[#005EB8] hover:underline">
               cookie policy
             </Link>
@@ -92,13 +100,18 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-xl font-semibold text-gray-900">Advertising</h2>
           <p className="mt-3">
-            We may display third-party advertising on this site, including
-            through Google AdSense. In that case:
+            We show third-party ads to help keep the site free. Ads are provided
+            by{" "}
+            <a href="https://advergic.com" target="_blank" rel="noopener noreferrer" className="text-[#005EB8] hover:underline">
+              Advergic
+            </a>
+            , which sells our ad space to advertising partners including Google.
+            Ads only load if you accept cookies. When they do:
           </p>
           <ul className="mt-3 space-y-2 list-disc pl-5">
             <li>
-              Third-party vendors, including Google, use cookies to serve ads
-              based on your prior visits to this and other websites.
+              Advergic and third-party vendors, including Google, use cookies to
+              serve ads based on your prior visits to this and other websites.
             </li>
             <li>
               Google&apos;s use of advertising cookies enables it and its partners
@@ -136,9 +149,9 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p className="mt-3">
             We do not sell your personal data. Data is processed by the service
-            providers that make the site work — principally Google (analytics and,
-            where enabled, advertising) and the postcode lookup service noted
-            above. These providers may process data outside the UK; where they do,
+            providers that make the site work — principally Google (analytics and
+            advertising), Advergic and its advertising partners, and the postcode
+            lookup service noted above. These providers may process data outside the UK; where they do,
             they are required to protect it to UK standards.
           </p>
         </section>
@@ -182,7 +195,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <p className="text-sm text-gray-500">
-          Last reviewed {LAST_REVIEWED_DISPLAY}.
+          Last updated {POLICY_UPDATED_DISPLAY}.
         </p>
       </div>
     </div>

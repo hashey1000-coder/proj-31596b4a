@@ -21,3 +21,6 @@ export const CONTACT_EMAIL = "contact@aewaittimes.uk";
 export const LAST_REVIEWED_ISO = "2026-11-22";
 /** Human-readable form of LAST_REVIEWED_ISO. */
 export const LAST_REVIEWED_DISPLAY = "22 November 2026";
+
+/** When the privacy and cookie policies last changed (advertising added). */
+export const POLICY_UPDATED_DISPLAY = "20 December 2026";

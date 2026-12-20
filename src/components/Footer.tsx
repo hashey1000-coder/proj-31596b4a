@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 
 export function Footer() {
   return (
@@ -207,6 +208,7 @@ export function Footer() {
               {l.label}
             </Link>
           ))}
+          <CookieSettingsButton className="hover:text-white transition-colors cursor-pointer" />
         </nav>
 
         <div className="py-6 border-t border-white/20 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/50">

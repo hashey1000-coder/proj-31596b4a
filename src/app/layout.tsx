@@ -5,11 +5,17 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { CookieConsent } from "@/components/CookieConsent";
+import { AdSlot } from "@/components/AdSlot";
 import "./globals.css";
 
 // Google Analytics 4 (measurement ID is public). Placed in the root layout so
 // it loads on every statically-exported page.
 const GA_ID = "G-EZL0VPTSYT";
+
+// Advergic ad network. Its script sets advertising cookies, so it is only ever
+// injected after the visitor accepts cookies (UK GDPR/PECR) — never in the
+// static HTML. `window.aewtLoadAds` is also called by the cookie banner.
+const ADS_SRC = "https://avads.live/s/av-aewaittimes-uk.js";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -64,20 +70,37 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
 
-            // Consent Mode: analytics storage defaults to denied until the
-            // visitor accepts in the cookie banner (UK GDPR/PECR).
+            // Consent Mode: analytics and ad storage default to denied until
+            // the visitor accepts in the cookie banner (UK GDPR/PECR).
             gtag('consent', 'default', {
               analytics_storage: 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
               wait_for_update: 500
             });
 
+            // Injects the ad script once. Only ever called after consent.
+            window.aewtLoadAds = function () {
+              if (window.__aewtAdsLoaded) return;
+              window.__aewtAdsLoaded = true;
+              var s = document.createElement('script');
+              s.src = '${ADS_SRC}';
+              s.async = true;
+              document.head.appendChild(s);
+            };
+
             // Restore a previous "accept" before the first hit so returning
-            // visitors aren't re-prompted and analytics works immediately.
+            // visitors aren't re-prompted and analytics/ads work immediately.
             try {
               if (localStorage.getItem('aewt_consent') === 'granted') {
                 gtag('consent', 'update', {
-                  analytics_storage: 'granted'
+                  analytics_storage: 'granted',
+                  ad_storage: 'granted',
+                  ad_user_data: 'granted',
+                  ad_personalization: 'granted'
                 });
+                window.aewtLoadAds();
               }
             } catch (e) {}
 
@@ -87,6 +110,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <Header builtAt={new Date().toISOString()} />
         <main className="flex-1">{children}</main>
+        <AdSlot unit="Aewaittimes_Uk_Bottom_BTF" className="mx-auto w-full max-w-7xl px-4 mt-10" />
         <Footer />
         <ScrollToTop />
         <CookieConsent />

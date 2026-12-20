@@ -109,3 +109,15 @@ html {
   list-style-type: circle;
 }
 
+
+/* Advergic ad containers (see components/AdSlot.tsx). Until an ad has rendered
+   (ads render inside an iframe), collapse the slot completely so visitors who
+   decline cookies, and unfilled slots, see no gap. `!important` beats
+   Tailwind's space-y-* margins on sibling elements. */
+.ad-slot {
+  text-align: center;
+}
+.ad-slot:not(:has(iframe)) {
+  margin: 0 !important;
+  min-height: 0;
+}

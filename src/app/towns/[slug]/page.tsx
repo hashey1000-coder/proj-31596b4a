@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot, AdRepeater } from "@/components/AdSlot";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageTrust } from "@/components/PageTrust";
@@ -333,6 +334,8 @@ export default async function TownPage({
         />
       </div>
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+
       {/* Full list */}
       <h2 className="text-xl font-semibold text-gray-900 mb-3">
         Departments near {town.name}
@@ -444,6 +447,8 @@ export default async function TownPage({
         </div>
       </div>
 
+      <AdSlot unit="Aewaittimes_Uk_In_Content" className="mb-10" />
+
       {/* When waits are shortest */}
       {p.profile && extremes && (
         <section className="mb-10">
@@ -535,6 +540,8 @@ export default async function TownPage({
           )}
         </section>
       )}
+
+      <AdRepeater className="mb-10" />
 
       {/* Questions */}
       <h2 className="text-xl font-semibold text-gray-900 mb-3">

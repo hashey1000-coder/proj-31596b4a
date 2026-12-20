@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SITE_NAME, LAST_REVIEWED_DISPLAY } from "@/lib/site";
+import { SITE_NAME, POLICY_UPDATED_DISPLAY } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
@@ -13,6 +13,10 @@ const COOKIES: { name: string; provider: string; purpose: string; expiry: string
   { name: "_ga", provider: "Google Analytics", purpose: "Distinguishes unique visitors to measure site usage.", expiry: "2 years" },
   { name: "_ga_*", provider: "Google Analytics", purpose: "Maintains session state for Google Analytics 4.", expiry: "2 years" },
   { name: "aewt_consent", provider: SITE_NAME, purpose: "Remembers your cookie choice so we don't ask again.", expiry: "6 months" },
+  { name: "__gads, __gpi", provider: "Google Ad Manager (via Advergic)", purpose: "Serves ads, limits how often you see the same ad, and measures ad performance.", expiry: "13 months" },
+  { name: "_sharedid", provider: "Prebid SharedID (via Advergic)", purpose: "A common identifier that lets advertising partners recognise the same browser across ad requests.", expiry: "Set by the provider" },
+  { name: "id5id*", provider: "ID5 (via Advergic)", purpose: "Advertising identifier used by ad partners to recognise the same browser.", expiry: "Set by the provider" },
+  { name: "cto_bundle", provider: "Criteo (via Advergic)", purpose: "Advertising identifier used for ad targeting and measurement.", expiry: "Set by the provider" },
 ];
 
 export default function CookiePolicyPage() {
@@ -53,10 +57,9 @@ export default function CookiePolicyPage() {
           </h2>
           <p className="mt-3">
             We keep cookies to a minimum. A single essential cookie remembers your
-            consent choice. Beyond that, we use analytics cookies — and, where
-            advertising is enabled, advertising cookies — <strong>only after you
-            agree</strong> through our cookie banner. If you decline, these are not
-            set.
+            consent choice. Beyond that, we use analytics cookies and advertising
+            cookies <strong>only after you agree</strong> through our cookie
+            banner. If you decline, these are not set and no ads are loaded.
           </p>
         </section>
 
@@ -87,9 +90,15 @@ export default function CookiePolicyPage() {
             </table>
           </div>
           <p className="mt-3 text-sm text-gray-500">
-            If advertising through Google AdSense is enabled, Google and its
-            partners may set additional advertising cookies after you consent; see
-            our{" "}
+            Ads on this site are provided by{" "}
+            <a href="https://advergic.com" target="_blank" rel="noopener noreferrer" className="text-[#005EB8] hover:underline">
+              Advergic
+            </a>
+            , which works with Google and other advertising partners. The
+            advertising cookies above are examples: the exact set depends on
+            which partner fills an ad, and partners may set others. None of them
+            is set, and the ad script is not loaded at all, unless you accept
+            cookies. See our{" "}
             <Link href="/privacy-policy" className="text-[#005EB8] hover:underline">
               privacy policy
             </Link>{" "}
@@ -103,8 +112,8 @@ export default function CookiePolicyPage() {
           </h2>
           <p className="mt-3">
             You can accept or decline non-essential cookies using the banner shown
-            on your first visit, and change your mind later by clearing this
-            site&apos;s data in your browser, which makes the banner appear again.
+            on your first visit, and change your mind at any time using the{" "}
+            <strong>Cookie settings</strong> link at the bottom of every page.
             You can also block or delete cookies through your browser settings,
             though some conveniences may stop working. Guidance for common
             browsers is available at{" "}
@@ -116,7 +125,7 @@ export default function CookiePolicyPage() {
         </section>
 
         <p className="text-sm text-gray-500">
-          Last reviewed {LAST_REVIEWED_DISPLAY}.
+          Last updated {POLICY_UPDATED_DISPLAY}.
         </p>
       </div>
     </div>

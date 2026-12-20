@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot, IN_CONTENT_HTML, REPEATER_HTML } from "@/components/AdSlot";
 import { notFound } from "next/navigation";
 import { getGuideBySlug, GUIDES } from "@/lib/guides";
 import type { Metadata } from "next";
@@ -84,6 +85,8 @@ export default async function GuidePage({
             </p>
           </div>
 
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
+
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="font-semibold text-gray-900 mb-4">Related guides</h2>
             <div className="space-y-3">
@@ -112,6 +115,8 @@ export default async function GuidePage({
               Search by location
             </Link>
           </div>
+
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" />
         </aside>
       </div>
     </div>
@@ -131,6 +136,7 @@ function markdownToHtml(md: string): string {
   const lines = md.split("\n");
   const out: string[] = [];
   let i = 0;
+  let h2Count = 0;
 
   while (i < lines.length) {
     const line = lines[i];
@@ -147,6 +153,11 @@ function markdownToHtml(md: string): string {
     }
 
     if (line.startsWith("## ")) {
+      // Ad units between sections: the main in-content unit before the 2nd
+      // section, then a lazy repeater before every 3rd section after that.
+      h2Count++;
+      if (h2Count === 2) out.push(IN_CONTENT_HTML);
+      else if (h2Count > 2 && (h2Count - 2) % 3 === 0) out.push(REPEATER_HTML);
       out.push(`<h2>${inlineFormat(line.slice(3))}</h2>`);
       i++;
       continue;

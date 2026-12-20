@@ -6,20 +6,26 @@ import Link from "next/link";
 /**
  * Cookie consent banner implementing Google Consent Mode v2.
  *
- * Consent (analytics_storage) defaults to DENIED in the root layout before
- * Google Analytics runs, so no non-essential cookies are set until the visitor
- * chooses here. Accepting grants analytics_storage; declining leaves it denied
- * (GA then sends only cookieless, privacy-preserving pings). The choice is
- * remembered in localStorage under "aewt_consent" and restored before the first
- * analytics hit on return visits (see layout.tsx). This satisfies UK GDPR/PECR.
+ * Analytics and ad storage default to DENIED in the root layout before Google
+ * Analytics runs, so no non-essential cookies are set until the visitor
+ * chooses here. Accepting grants them and loads the Advergic ad script;
+ * declining leaves them denied (GA then sends only cookieless pings) and no ad
+ * script is ever loaded. The choice is remembered in localStorage under
+ * "aewt_consent" and restored on return visits (see layout.tsx).
+ *
+ * The banner can be reopened at any time via the "Cookie settings" link in the
+ * footer (it dispatches OPEN_EVENT), so consent is as easy to withdraw as to
+ * give. Withdrawing reloads the page so the ad script is gone.
  */
 const STORAGE_KEY = "aewt_consent";
+export const OPEN_EVENT = "aewt:open-consent";
 
 type Consent = "granted" | "denied";
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    aewtLoadAds?: () => void;
   }
 }
 
@@ -34,10 +40,14 @@ function applyConsent(value: Consent) {
     }
     gtag("consent", "update", {
       analytics_storage: value,
+      ad_storage: value,
+      ad_user_data: value,
+      ad_personalization: value,
     });
   } catch {
     /* no-op: analytics simply stays off */
   }
+  if (value === "granted") window.aewtLoadAds?.();
 }
 
 export function CookieConsent() {
@@ -57,16 +67,24 @@ export function CookieConsent() {
       setVisible(true);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
+    const open = () => setVisible(true);
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
   }, []);
 
   function choose(value: Consent) {
+    let previous: string | null = null;
     try {
+      previous = localStorage.getItem(STORAGE_KEY);
       localStorage.setItem(STORAGE_KEY, value);
     } catch {
       /* ignore */
     }
     applyConsent(value);
     setVisible(false);
+    // A loaded ad script can't be unloaded; a reload is the only clean way to
+    // stop it once consent is withdrawn.
+    if (previous === "granted" && value === "denied") window.location.reload();
   }
 
   if (!visible) return null;
@@ -81,8 +99,8 @@ export function CookieConsent() {
       <div className="mx-auto max-w-4xl rounded-2xl border border-gray-200 bg-white shadow-lg p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-gray-600 leading-relaxed">
-            We use analytics cookies to measure how the site is used. You can
-            accept or decline non-essential cookies. See our{" "}
+            We use cookies to measure how the site is used and to show ads,
+            which help keep it free. Neither loads unless you accept. See our{" "}
             <Link href="/cookie-policy" className="text-[#005EB8] hover:underline font-medium">
               cookie policy
             </Link>

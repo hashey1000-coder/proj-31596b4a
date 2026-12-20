@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
@@ -339,6 +340,8 @@ export default async function HospitalDetailPage({
         </div>
       </div>
 
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="lg:col-span-2 space-y-8">
@@ -423,6 +426,8 @@ export default async function HospitalDetailPage({
               </div>
             </dl>
           </div>
+
+          <AdSlot unit="Aewaittimes_Uk_In_Content" />
 
           {/* Departments */}
           {departments.length > 0 && (
@@ -623,6 +628,8 @@ export default async function HospitalDetailPage({
             </div>
           )}
 
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
+
           {/* Queue colour guide */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-sm font-semibold text-gray-900 mb-3">
@@ -683,6 +690,8 @@ export default async function HospitalDetailPage({
               Page content is periodically verified against official sources. All queue data comes from NHS Trust dashboards and government statistical releases.
             </p>
           </div>
+
+          <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" />
         </div>
       </div>
       <PageTrust />
