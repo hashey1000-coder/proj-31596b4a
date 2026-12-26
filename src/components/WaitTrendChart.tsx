@@ -1,17 +1,18 @@
 import type { WaitReading } from "@/lib/data/hospitals";
-import { formatWaitTime } from "@/lib/utils";
+import { CARD_H2 } from "@/lib/ui";
+import { formatWaitTime, waitAxisTicks, waitAxisLabel } from "@/lib/utils";
 
 // A static, server-rendered SVG trend of recent wait readings. Kept free of
 // Date.now() / client state on purpose: it renders once at build time, so there
 // is nothing for the browser to re-render and no hydration mismatch to risk.
 
 function fmtTick(dateStr: string): string {
-  return new Date(dateStr).toLocaleString("en-GB", {
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/London",
-  });
+  const d = new Date(dateStr);
+  const day = d.toLocaleString("en-GB", { weekday: "short", timeZone: "Europe/London" });
+  const time = d
+    .toLocaleString("en-GB", { hour: "numeric", hour12: true, timeZone: "Europe/London" })
+    .replace(/\s/g, "");
+  return `${day} ${time}`;
 }
 
 export function WaitTrendChart({
@@ -79,15 +80,12 @@ export function WaitTrendChart({
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-1 flex-wrap gap-x-3">
-        <h2 className="text-xl font-semibold tracking-tight text-gray-900">
-          {hospitalName} wait-time trend
-        </h2>
-        <span className="text-xs text-gray-500">last {windowLabel}</span>
-      </div>
-      <p className="text-sm text-gray-500 mb-4">
-        Peak {formatWaitTime(dataMax)} · low {formatWaitTime(dataMin)} across{" "}
-        {points.length} readings.
+      <h2 className={CARD_H2}>
+        Wait over the last {windowLabel}
+      </h2>
+      <p className="mb-4 text-sm text-gray-600">
+        The wait at {hospitalName} has ranged from {formatWaitTime(dataMin)} to{" "}
+        {formatWaitTime(dataMax)}. The dot on the right is the latest reading.
       </p>
 
       <svg
@@ -106,7 +104,7 @@ export function WaitTrendChart({
         </defs>
 
         {/* Y gridlines + labels (min, mid, max) */}
-        {[yMin, Math.round((yMin + yMax) / 2 / 10) * 10, yMax].map((val, i) => (
+        {waitAxisTicks(yMin, yMax).map((val, i) => (
           <g key={i}>
             <line
               x1={padL}
@@ -123,7 +121,7 @@ export function WaitTrendChart({
               className="fill-gray-400"
               style={{ fontSize: "12px" }}
             >
-              {val}
+              {waitAxisLabel(val)}
             </text>
           </g>
         ))}
@@ -191,7 +189,7 @@ export function WaitTrendChart({
       <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-[#005EB8] inline-block rounded" />
-          Recorded wait
+          Wait time
         </span>
         {showTarget && (
           <span className="flex items-center gap-1.5">

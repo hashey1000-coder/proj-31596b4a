@@ -15,7 +15,6 @@ import {
   severityDotColor,
   haversineDistance,
   formatUkTime,
-  waitText,
   operatorName,
 } from "@/lib/utils";
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
@@ -27,6 +26,7 @@ import { townSlug } from "@/lib/data/towns";
 import { HOSPITAL_DESCRIPTIONS } from "@/lib/hospital-descriptions";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { CARD, CARD_H2, CARD_SM, CARD_SM_H2 } from "@/lib/ui";
 
 export function generateStaticParams() {
   const hospitals = getAllHospitalsWithWaits();
@@ -137,7 +137,7 @@ export default async function HospitalDetailPage({
     .replace(/\s+&\s+/g, "-and-")
     .replace(/\s+/g, "-");
 
-  // Quietest / busiest hour from this unit's own readings, for the wait card.
+  // Quietest / busiest hour from this unit's own readings.
   const usualTimes = (() => {
     if (!patterns) return null;
     let hi = -1, lo = -1;
@@ -149,38 +149,35 @@ export default async function HospitalDetailPage({
     if (hi < 0 || hi === lo) return null;
     const label = (h: number) =>
       h === 0 ? "midnight" : h === 12 ? "midday" : h < 12 ? `${h}am` : `${h - 12}pm`;
-    return { quiet: label(lo), busy: label(hi) };
+    return {
+      quiet: label(lo),
+      quietWait: patterns.byHour[lo] as number,
+      busy: label(hi),
+      busyWait: patterns.byHour[hi] as number,
+    };
   })();
 
-  // One-line comparison with the rest of the region, used in the About section.
-  const contextLine = (() => {
-    if (!isLive) return null;
-    const regionHospitals = allHospitals.filter(
-      (h) => h.region === hospital.region && h.wait_minutes !== null
+  // Compare against live departments of the same kind in the same region, so an
+  // A&E is never measured against minor-injury units with near-zero waits.
+  const regionCompare = (() => {
+    if (!isLive || hospital.wait_band) return null;
+    const peers = allHospitals.filter(
+      (h) =>
+        h.region === hospital.region &&
+        h.type === hospital.type &&
+        h.wait_minutes !== null &&
+        !h.wait_band
     );
-    if (regionHospitals.length < 2) return null;
-    const avgWait = Math.round(
-      regionHospitals.reduce((sum, h) => sum + (h.wait_minutes || 0), 0) /
-        regionHospitals.length
-    );
-    const diff = hospital.wait_minutes! - avgWait;
-    return (
-      <>
-        The latest reading puts {hospital.name} at {hospital.wait_band ? "" : "roughly "}
-        <strong>
-          {waitText(hospital.wait_minutes!, hospital.wait_band)
-            .replace(/^Over/, "over")
-            .replace(/^Under/, "under")}
-        </strong>
-        , against a typical <strong>{formatWaitTime(avgWait)}</strong> across{" "}
-        {hospital.region}.{" "}
-        {diff > 30
-          ? "That is noticeably above the area norm, so a nearby department may be quicker."
-          : diff < -30
-            ? "That is comfortably below the area norm right now."
-            : "That is roughly in line with neighbouring departments."}
-      </>
-    );
+    if (peers.length < 3) return null;
+    const avg = Math.round(peers.reduce((sum, h) => sum + h.wait_minutes!, 0) / peers.length);
+    const diff = hospital.wait_minutes! - avg;
+    const kind = hospital.type === "AE" ? "A&E" : hospital.type === "UTC" ? "UTC" : "MIU";
+    const where = `${hospital.region} ${kind} average`;
+    return diff > 20
+      ? `Longer than the ${where} (${formatWaitTime(avg)})`
+      : diff < -20
+        ? `Shorter than the ${where} (${formatWaitTime(avg)})`
+        : `Close to the ${where} (${formatWaitTime(avg)})`;
   })();
 
   // Short facts shown in one strip under the hero.
@@ -198,32 +195,43 @@ export default async function HospitalDetailPage({
       : undefined;
   const facts: { label: string; value: string; sub?: string; href?: string }[] = [];
   if (usualTimes) {
-    facts.push({ label: "Usually quietest", value: `Around ${usualTimes.quiet}` });
-    facts.push({ label: "Usually busiest", value: `Around ${usualTimes.busy}` });
+    facts.push({
+      label: "Usually quietest",
+      value: `Around ${usualTimes.quiet}`,
+      sub: `Typical wait ${formatWaitTime(usualTimes.quietWait)}`,
+    });
+    facts.push({
+      label: "Usually busiest",
+      value: `Around ${usualTimes.busy}`,
+      sub: `Typical wait ${formatWaitTime(usualTimes.busyWait)}`,
+    });
+  }
+  if (patterns && patterns.todayMin !== null && patterns.todayMax !== null) {
+    facts.push({
+      label: "Today so far",
+      value:
+        patterns.todayMin === patterns.todayMax
+          ? formatWaitTime(patterns.todayMin)
+          : `${formatWaitTime(patterns.todayMin)} to ${formatWaitTime(patterns.todayMax)}`,
+      sub: "Shortest to longest wait",
+    });
   }
   if (hospital.typical_pct_within_4h !== null) {
     facts.push({
       label: "Seen within 4 hours",
-      value: `${hospital.typical_pct_within_4h}%`,
-      sub: hospital.typical_period ?? undefined,
+      value: `${hospital.typical_pct_within_4h}% of patients`,
+      sub: `NHS figures, ${hospital.typical_period}`,
     });
   }
   if (hospital.patients_waiting !== null) {
     facts.push({ label: "Patients waiting", value: String(hospital.patients_waiting) });
   }
   if (quickerNearby) {
-    facts.push({
+    facts.unshift({
       label: "Quicker nearby",
       value: quickerNearby.name,
-      sub: `${formatWaitTime(quickerNearby.wait_minutes!)} · ${Math.max(1, Math.round(quickerNearby.distance / KM_PER_MILE))} mi`,
+      sub: `${formatWaitTime(quickerNearby.wait_minutes!)} wait · ${Math.max(1, Math.round(quickerNearby.distance / KM_PER_MILE))} mi away`,
       href: `/hospitals/${quickerNearby.slug}`,
-    });
-  } else if (nearby[0]) {
-    facts.push({
-      label: "Nearest other department",
-      value: nearby[0].name,
-      sub: `${Math.max(1, Math.round(nearby[0].distance / KM_PER_MILE))} mi away`,
-      href: `/hospitals/${nearby[0].slug}`,
     });
   }
   const shownFacts = facts.slice(0, 4);
@@ -282,8 +290,6 @@ export default async function HospitalDetailPage({
       </>
     ) : null;
 
-  const SECTION = "border-t border-gray-200 pt-8 mt-8 first:border-t-0 first:pt-0 first:mt-0";
-  const H2 = "text-xl font-semibold tracking-tight text-gray-900";
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-8">
@@ -351,7 +357,7 @@ export default async function HospitalDetailPage({
             </div>
 
             {/* Wait */}
-            <div className="w-full shrink-0 rounded-2xl bg-white p-5 text-gray-900 shadow-2xl shadow-black/30 sm:w-auto sm:min-w-[280px]">
+            <div className="w-full shrink-0 rounded-2xl bg-white p-5 text-gray-900 shadow-2xl shadow-black/30 sm:w-[360px]">
               <div className="flex items-center justify-between gap-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                   {isLive ? "Current wait" : hasTypical ? "Typical wait" : "Current wait"}
@@ -381,15 +387,34 @@ export default async function HospitalDetailPage({
                     </span>
                     <span className="text-lg font-semibold">min</span>
                   </p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    About {formatWaitTime((isLive ? hospital.wait_minutes : hospital.typical_wait_minutes)!)}
-                    {isLive && change !== null && change !== 0 && (
-                      <span className={`ml-2 font-semibold ${change < 0 ? "text-green-700" : "text-red-700"}`}>
-                        {change > 0 ? "▲ +" : "▼ "}
-                        {change} min
-                      </span>
-                    )}
-                  </p>
+                  {(isLive ? hospital.wait_minutes! : hospital.typical_wait_minutes!) >= 60 && (
+                    <p className="mt-1 text-sm text-gray-600">
+                      That&apos;s {formatWaitTime((isLive ? hospital.wait_minutes : hospital.typical_wait_minutes)!)}
+                    </p>
+                  )}
+                  {isLive && (change !== null || regionCompare) && (
+                    <ul className="mt-3 space-y-1 border-t border-gray-100 pt-3 text-sm text-gray-700">
+                      {change !== null && (
+                        <li className="flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            className={`text-xs ${change > 0 ? "text-red-600" : change < 0 ? "text-green-600" : "text-gray-400"}`}
+                          >
+                            {change > 0 ? "▲" : change < 0 ? "▼" : "●"}
+                          </span>
+                          {change === 0
+                            ? "Same as the previous reading"
+                            : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)} min since the previous reading`}
+                        </li>
+                      )}
+                      {regionCompare && (
+                        <li className="flex items-center gap-2">
+                          <span aria-hidden className="text-xs text-gray-400">●</span>
+                          {regionCompare}
+                        </li>
+                      )}
+                    </ul>
+                  )}
                   {!isLive && (
                     <p className="mt-1 text-xs text-gray-500">
                       From {hospital.typical_source} statistics, {hospital.typical_period}
@@ -452,6 +477,18 @@ export default async function HospitalDetailPage({
         </p>
       </div>
 
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-gray-600">
+        {isLive
+          ? `The wait shown is the latest figure ${hospital.trust_name} publishes for this department. `
+          : hasTypical
+            ? "This department has no live feed, so we show its typical wait from the latest official NHS statistics. "
+            : "There is no live or recent wait figure for this department. "}
+        Patients are seen in order of urgency, not arrival time, so your own wait may be shorter or longer.{" "}
+        <Link href="/methodology" className="font-medium text-[#005EB8] hover:underline">
+          How we get these figures
+        </Link>
+      </p>
+
       {/* Fact strip */}
       {shownFacts.length >= 2 && (
         <dl
@@ -486,16 +523,16 @@ export default async function HospitalDetailPage({
 
       {/* Below xl the sidebar drops to the bottom, so nearby goes up here */}
       {nearbyList && (
-        <section className="mt-8 xl:hidden">
-          <h2 className={H2}>Nearby departments</h2>
-          <div className="mt-2">{nearbyList}</div>
+        <section className={`mt-8 xl:hidden ${CARD}`}>
+          <h2 className={CARD_H2}>Nearby departments</h2>
+          <div className="-mt-3">{nearbyList}</div>
         </section>
       )}
 
-      <div className="mt-8 grid grid-cols-1 gap-10 border-t border-gray-200 pt-8 xl:border-t-0 xl:pt-0 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
+      <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
           {trendShown && (
-            <section className={SECTION}>
+            <section className={CARD}>
               <WaitTrendChart readings={trendReadings} hospitalName={hospital.name} />
             </section>
           )}
@@ -503,21 +540,20 @@ export default async function HospitalDetailPage({
           {trendShown && patterns && <AdRepeater />}
 
           {patterns && (
-            <section className={SECTION}>
+            <section className={CARD}>
               <WaitPatterns patterns={patterns} hospitalName={hospital.name} />
             </section>
           )}
 
           {(trendShown || patterns) && <AdRepeater />}
 
-          {(descriptionParas.length > 0 || contextLine) && (
-            <section className={SECTION}>
-              <h2 className={H2}>About {hospital.name}</h2>
-              <div className="mt-4 space-y-4 text-[15px] leading-7 text-gray-700">
+          {descriptionParas.length > 0 && (
+            <section className={CARD}>
+              <h2 className={CARD_H2}>About {hospital.name}</h2>
+              <div className="space-y-4 text-[15px] leading-7 text-gray-700">
                 {descriptionParas.map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
-                {contextLine && <p>{contextLine}</p>}
               </div>
               {hospital.type === "AE" && (
                 <Link
@@ -532,9 +568,9 @@ export default async function HospitalDetailPage({
 
           <AdSlot unit="Aewaittimes_Uk_In_Content" />
 
-          <section className={SECTION}>
-            <h2 className={H2}>Hospital details</h2>
-            <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
+          <section className={CARD}>
+            <h2 className={CARD_H2}>Hospital details</h2>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
               {(hospital.address || hospital.postcode) && (
                 <DetailRow label="Address" icon="pin">
                   {hospital.address || hospital.city}
@@ -572,7 +608,7 @@ export default async function HospitalDetailPage({
             </dl>
             {departments.length > 0 && (
               <>
-                <h3 className="mt-6 text-sm font-semibold text-gray-900">Departments &amp; services</h3>
+                <h3 className="mt-6 border-t border-gray-100 pt-5 text-sm font-semibold text-gray-900">Departments &amp; services</h3>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {departments.map((dept) => (
                     <li key={dept} className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
@@ -588,7 +624,7 @@ export default async function HospitalDetailPage({
 
           {readings.length > 0 && (
             <>
-              <section className={SECTION}>
+              <section className={CARD}>
                 <HospitalHistory readings={readings} hospitalName={hospital.name} />
               </section>
               <AdRepeater />
@@ -596,9 +632,9 @@ export default async function HospitalDetailPage({
           )}
 
           {hospitalFaqs.length > 0 && (
-            <section className={SECTION}>
-              <h2 className={H2}>Common questions about {hospital.name}</h2>
-              <div className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
+            <section className={CARD}>
+              <h2 className={CARD_H2}>Common questions about {hospital.name}</h2>
+              <div className="-my-4 divide-y divide-gray-100">
                 {hospitalFaqs.map((faq, i) => (
                   <details key={i} className="group py-4" open={i === 0}>
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
@@ -620,19 +656,19 @@ export default async function HospitalDetailPage({
         </div>
 
         {/* Sidebar */}
-        <aside className="space-y-8">
+        <aside className="space-y-6">
           <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
 
           {nearbyList && (
-            <div className="hidden rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 xl:block">
-              <h2 className="text-base font-semibold text-gray-900">Nearby departments</h2>
-              <div className="mt-1">{nearbyList}</div>
+            <div className={`hidden xl:block ${CARD_SM}`}>
+              <h2 className={CARD_SM_H2}>Nearby departments</h2>
+              <div className="-mt-1">{nearbyList}</div>
             </div>
           )}
 
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Related guides</h2>
-            <ul className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
+          <div className={CARD_SM}>
+            <h2 className={CARD_SM_H2}>Related guides</h2>
+            <ul className="-my-1 divide-y divide-gray-100">
               {[
                 { href: "/guides/ae-or-utc", label: "A&E or urgent treatment centre?" },
                 { href: "/guides/reduce-ae-wait", label: "Practical ways to shorten your wait" },
@@ -648,14 +684,14 @@ export default async function HospitalDetailPage({
             </ul>
           </div>
 
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Colour key</h2>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600 xl:flex-col">
+          <div className={CARD_SM}>
+            <h2 className={CARD_SM_H2}>Colour key</h2>
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600 xl:flex-col">
               <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-green-500" />Under 2 hours</li>
               <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-amber-500" />2 to 4 hours</li>
               <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />Over 4 hours</li>
             </ul>
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
+            <p className="mt-4 border-t border-gray-100 pt-3 text-xs leading-relaxed text-gray-500">
               Figures come from NHS trust dashboards and official statistics. In an emergency, call 999.
             </p>
           </div>

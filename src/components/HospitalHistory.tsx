@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatWaitTime } from "@/lib/utils";
 import type { WaitReading } from "@/lib/data/hospitals";
+import { CARD_H2 } from "@/lib/ui";
 
 function relativeTime(dateStr: string, now: number): string {
   const diff = now - new Date(dateStr).getTime();
@@ -17,11 +18,14 @@ function relativeTime(dateStr: string, now: number): string {
 // Pin the timezone so the server build (UTC) and the visitor's browser format
 // the clock identically — otherwise the two disagree and hydration fails.
 function clockTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/London",
-  });
+  return new Date(dateStr)
+    .toLocaleString("en-GB", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Europe/London",
+    })
+    .replace(/\s/g, "");
 }
 
 export function HospitalHistory({
@@ -33,6 +37,10 @@ export function HospitalHistory({
 }) {
   const [showAll, setShowAll] = useState(false);
   const visibleReadings = showAll ? readings : readings.slice(0, 12);
+  // Most feeds publish only a wait, so the patient-count columns appear only
+  // when this unit actually reports them.
+  const hasPatients = readings.some((r) => r.patients_waiting !== null);
+  const hasTotal = readings.some((r) => r.total_patients !== null);
 
   // "X min ago" depends on the current clock, which only exists on the client.
   // Start null so the server HTML and the first client render match (both show
@@ -50,9 +58,12 @@ export function HospitalHistory({
 
   return (
     <div>
-      <h2 className="text-xl font-semibold tracking-tight text-gray-900 mb-4">
+      <h2 className={CARD_H2}>
         Readings in the last 24 hours
       </h2>
+      <p className="mb-4 text-sm text-gray-600">
+        Each row is one update from the hospital, newest first.
+      </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" aria-label={`${hospitalName} wait time readings over the last 24 hours`}>
           <thead>
@@ -61,18 +72,21 @@ export function HospitalHistory({
                 Time
               </th>
               <th scope="col" className="pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
-                <span className="sm:hidden">Wait</span>
-                <span className="hidden sm:inline">Typical Time in Dept</span>
+                Wait
               </th>
               <th scope="col" className="pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
-                Change
+                Change from previous
               </th>
-              <th scope="col" className="hidden sm:table-cell pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
-                Patients
-              </th>
-              <th scope="col" className="hidden sm:table-cell pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
-                Total in Dept
-              </th>
+              {hasPatients && (
+                <th scope="col" className="hidden sm:table-cell pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                  Waiting
+                </th>
+              )}
+              {hasTotal && (
+                <th scope="col" className="hidden sm:table-cell pb-2 pl-3 text-right text-xs font-semibold text-gray-500 uppercase">
+                  In department
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -81,10 +95,6 @@ export function HospitalHistory({
               const change =
                 r.wait_minutes !== null && prev?.wait_minutes !== null && prev?.wait_minutes !== undefined
                   ? r.wait_minutes - prev.wait_minutes
-                  : null;
-              const pctChange =
-                change !== null && prev?.wait_minutes && prev.wait_minutes > 0
-                  ? Math.round((change / prev.wait_minutes) * 100)
                   : null;
 
               return (
@@ -111,30 +121,28 @@ export function HospitalHistory({
                       <span
                         className={`text-xs font-medium ${
                           change < 0
-                            ? "text-green-600"
+                            ? "text-green-700"
                             : change > 0
-                              ? "text-red-600"
-                              : "text-gray-400"
+                              ? "text-red-700"
+                              : "text-gray-500"
                         }`}
                       >
-                        {change > 0 ? "+" : ""}
-                        {change} min
-                        {pctChange !== null && (
-                          <span className="text-gray-400 ml-1">
-                            ({pctChange > 0 ? "+" : ""}{pctChange}%)
-                          </span>
-                        )}
+                        {change === 0 ? "No change" : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)} min`}
                       </span>
                     ) : (
                       <span className="text-xs text-gray-300">—</span>
                     )}
                   </td>
-                  <td className="hidden sm:table-cell py-2.5 pl-3 text-right text-gray-600">
-                    {r.patients_waiting ?? "—"}
-                  </td>
-                  <td className="hidden sm:table-cell py-2.5 pl-3 text-right text-gray-600">
-                    {r.total_patients ?? "—"}
-                  </td>
+                  {hasPatients && (
+                    <td className="hidden sm:table-cell py-2.5 pl-3 text-right text-gray-600">
+                      {r.patients_waiting ?? "—"}
+                    </td>
+                  )}
+                  {hasTotal && (
+                    <td className="hidden sm:table-cell py-2.5 pl-3 text-right text-gray-600">
+                      {r.total_patients ?? "—"}
+                    </td>
+                  )}
                 </tr>
               );
             })}

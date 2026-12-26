@@ -111,3 +111,22 @@ export function severityDotColor(severity: string): string {
       return "bg-gray-400";
   }
 }
+
+// Gridline values for a wait-time chart axis, on whole hours (half hours for
+// short ranges) so the labels read as times rather than raw minute counts.
+export function waitAxisTicks(min: number, max: number): number[] {
+  const range = max - min;
+  const step = range <= 150 ? 30 : range <= 420 ? 60 : 120;
+  const ticks: number[] = [];
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v);
+  return ticks;
+}
+
+// Short axis label for a number of minutes: "30m", "1h", "1h30", "4h".
+export function waitAxisLabel(minutes: number): string {
+  if (minutes === 0) return "0";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m}m`;
+  return m ? `${h}h${m}` : `${h}h`;
+}

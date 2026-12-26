@@ -1,5 +1,6 @@
 import type { WaitPatterns as Patterns } from "@/lib/data/hospitals";
-import { formatWaitTime } from "@/lib/utils";
+import { CARD_H2 } from "@/lib/ui";
+import { formatWaitTime, waitAxisTicks, waitAxisLabel } from "@/lib/utils";
 
 // Server-rendered "when is it usually busiest?" view, built from this unit's
 // own stored live readings. Static SVG (no client state) like WaitTrendChart.
@@ -47,11 +48,11 @@ function Bars({
   const y = (v: number) => padT + (1 - v / yMax) * plotH;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={ariaLabel}>
-      {[0, Math.round(yMax / 2), yMax].map((val) => (
+      {waitAxisTicks(0, yMax).map((val) => (
         <g key={val}>
           <line x1={padL} y1={y(val)} x2={W - padR} y2={y(val)} stroke="#f1f5f9" strokeWidth="1" />
           <text x={padL - 6} y={y(val) + 4} textAnchor="end" className="fill-gray-400" style={{ fontSize: "12px" }}>
-            {val}
+            {waitAxisLabel(val)}
           </text>
         </g>
       ))}
@@ -79,7 +80,7 @@ function Bars({
 }
 
 export function WaitPatterns({ patterns, hospitalName }: { patterns: Patterns; hospitalName: string }) {
-  const { byHour, byDay, readingCount, daysCovered, todayMax, todayMin } = patterns;
+  const { byHour, byDay, daysCovered } = patterns;
   const h = extremes(byHour);
   const d = extremes(byDay);
   const dayValues = byDay.filter((v) => v !== null).length;
@@ -87,38 +88,18 @@ export function WaitPatterns({ patterns, hospitalName }: { patterns: Patterns; h
 
   return (
     <div>
-      <h2 className="text-xl font-semibold tracking-tight text-gray-900 mb-1">
-        When is {hospitalName} busiest?
+      <h2 className={CARD_H2}>
+        When is it usually busiest?
       </h2>
-      <p className="text-sm text-gray-600 mb-4">
-        Average recorded wait by time of day, from {readingCount.toLocaleString("en-GB")} live readings over the last{" "}
-        {daysCovered} days. Patterns are a guide only — if you need urgent care, go now.
+      <p className="mb-5 text-sm text-gray-600">
+        Waits at {hospitalName} are usually shortest around{" "}
+        <strong className="text-gray-900">{hourLabels[h.lo]}</strong> (about {formatWaitTime(byHour[h.lo] as number)}) and
+        longest around <strong className="text-gray-900">{hourLabels[h.hi]}</strong> (about{" "}
+        {formatWaitTime(byHour[h.hi] as number)}), based on the last {daysCovered} days. This is a guide
+        only: if you need urgent care, go now.
       </p>
 
-      <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 text-sm">
-        <li className="rounded-xl bg-gray-50 p-3">
-          <span className="block text-xs text-gray-500">Usually quietest</span>
-          <strong className="text-gray-900">around {hourLabels[h.lo]}</strong>{" "}
-          <span className="text-gray-600">({formatWaitTime(byHour[h.lo] as number)})</span>
-        </li>
-        <li className="rounded-xl bg-gray-50 p-3">
-          <span className="block text-xs text-gray-500">Usually busiest</span>
-          <strong className="text-gray-900">around {hourLabels[h.hi]}</strong>{" "}
-          <span className="text-gray-600">({formatWaitTime(byHour[h.hi] as number)})</span>
-        </li>
-        <li className="rounded-xl bg-gray-50 p-3">
-          <span className="block text-xs text-gray-500">Today so far</span>
-          {todayMax !== null && todayMin !== null ? (
-            <strong className="text-gray-900">
-              {formatWaitTime(todayMin)} – {formatWaitTime(todayMax)}
-            </strong>
-          ) : (
-            <span className="text-gray-600">No readings yet today</span>
-          )}
-        </li>
-      </ul>
-
-      <h3 className="text-sm font-semibold text-gray-700 mb-2">By hour of day (UK time)</h3>
+      <h3 className="text-sm font-semibold text-gray-700 mb-2">Average wait by time of day</h3>
       <Bars
         values={byHour}
         labels={hourLabels}
@@ -128,7 +109,7 @@ export function WaitPatterns({ patterns, hospitalName }: { patterns: Patterns; h
 
       {dayValues >= 5 && (
         <>
-          <h3 className="text-sm font-semibold text-gray-700 mt-5 mb-2">By day of week</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mt-5 mb-2">Average wait by day of the week</h3>
           <Bars
             values={byDay}
             labels={DAY_SHORT}
@@ -136,8 +117,8 @@ export function WaitPatterns({ patterns, hospitalName }: { patterns: Patterns; h
             ariaLabel={`Bar chart of average wait at ${hospitalName} by day of week. Busiest on ${DAY_NAMES[d.hi]}, quietest on ${DAY_NAMES[d.lo]}.`}
           />
           <p className="text-sm text-gray-600 mt-2">
-            Busiest day: <strong>{DAY_NAMES[d.hi]}</strong> ({formatWaitTime(byDay[d.hi] as number)}). Quietest:{" "}
-            <strong>{DAY_NAMES[d.lo]}</strong> ({formatWaitTime(byDay[d.lo] as number)}).
+            Usually busiest on <strong>{DAY_NAMES[d.hi]}</strong> (about {formatWaitTime(byDay[d.hi] as number)}) and
+            quietest on <strong>{DAY_NAMES[d.lo]}</strong> (about {formatWaitTime(byDay[d.lo] as number)}).
           </p>
         </>
       )}
