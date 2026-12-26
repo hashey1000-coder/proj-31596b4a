@@ -86,8 +86,8 @@ export function WaitPatterns({ patterns, hospitalName }: { patterns: Patterns; h
   const hourLabels = Array.from({ length: 24 }, (_, i) => hourLabel(i));
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-1">
+    <div>
+      <h2 className="text-xl font-semibold tracking-tight text-gray-900 mb-1">
         When is {hospitalName} busiest?
       </h2>
       <p className="text-sm text-gray-600 mb-4">

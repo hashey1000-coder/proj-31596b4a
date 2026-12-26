@@ -49,9 +49,9 @@ export function HospitalHistory({
   }, []);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">
-        {hospitalName} A&E Wait Times — Last 24 Hours
+    <div>
+      <h2 className="text-xl font-semibold tracking-tight text-gray-900 mb-4">
+        Readings in the last 24 hours
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" aria-label={`${hospitalName} wait time readings over the last 24 hours`}>

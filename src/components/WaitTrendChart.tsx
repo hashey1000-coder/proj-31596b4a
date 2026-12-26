@@ -78,9 +78,9 @@ export function WaitTrendChart({
       : `${Math.max(windowHours, 1)} hours`;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+    <div>
       <div className="flex items-baseline justify-between mb-1 flex-wrap gap-x-3">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-xl font-semibold tracking-tight text-gray-900">
           {hospitalName} wait-time trend
         </h2>
         <span className="text-xs text-gray-500">last {windowLabel}</span>

@@ -26,6 +26,7 @@ import { PageTrust } from "@/components/PageTrust";
 import { townSlug } from "@/lib/data/towns";
 import { HOSPITAL_DESCRIPTIONS } from "@/lib/hospital-descriptions";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 export function generateStaticParams() {
   const hospitals = getAllHospitalsWithWaits();
@@ -111,601 +112,601 @@ export default async function HospitalDetailPage({
     hospital.about_text?.trim() || HOSPITAL_DESCRIPTIONS[hospital.slug] || null;
   const descriptionParas = description ? description.split("\n\n") : [];
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-      {/* Breadcrumb */}
-      <nav className="text-sm text-gray-500 mb-6">
-        <Link href="/" className="hover:text-gray-700">
-          Home
-        </Link>{" "}
-        &rsaquo;{" "}
-        <Link href="/hospitals" className="hover:text-gray-700">
-          Hospitals
-        </Link>{" "}
-        {hospital.region && (
-          <>
-            &rsaquo;{" "}
-            <Link
-              href={`/regions/${hospital.region.toLowerCase().replace(/\s+&\s+/g, "-and-").replace(/\s+/g, "-")}`}
-              className="hover:text-gray-700"
-            >
-              {hospital.region}
-            </Link>{" "}
-          </>
-        )}
-        &rsaquo; {hospital.name}
-      </nav>
+  const deptShort =
+    hospital.type === "UTC" ? "UTC" : hospital.type === "MIU" ? "MIU" : "A&E";
+  const deptLong =
+    hospital.type === "UTC"
+      ? "Urgent Treatment Centre"
+      : hospital.type === "MIU"
+        ? "Minor Injuries Unit"
+        : "Accident & Emergency";
+  const isOpen247 = !!hospital.opening_hours?.includes("24");
+  const imageUrl = optimizedImageUrl(getHospitalImage(slug) || hospital.image_url);
+  const isLive = hospital.wait_minutes !== null;
+  const hasTypical = !isLive && hospital.typical_wait_minutes !== null;
+  const tone = isLive ? TONES[severity] : TONES.unknown;
+  const trendShown =
+    trendReadings.filter((r) => r.wait_minutes !== null).length >= 3;
+  const operator = operatorName(hospital.trust_name);
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    [hospital.name, hospital.postcode || hospital.city].filter(Boolean).join(", ")
+  )}`;
+  const compareUrl = `/compare/?h=${[hospital.slug, ...nearby.slice(0, 3).map((h) => h.slug)].join(",")}`;
+  const regionSlug = hospital.region
+    ?.toLowerCase()
+    .replace(/\s+&\s+/g, "-and-")
+    .replace(/\s+/g, "-");
 
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden mb-8">
-        {(() => {
-          const imageUrl = optimizedImageUrl(getHospitalImage(slug) || hospital.image_url);
-          return imageUrl ? (
-            <div className="relative h-48 md:h-64 w-full">
-              <Image
-                src={imageUrl}
-                alt={`${hospital.name} hospital building`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 1280px"
-                priority
-                unoptimized
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-            </div>
-          ) : (
-            <div className="relative h-36 md:h-48 w-full bg-gradient-to-br from-[#005EB8]/10 via-[#005EB8]/5 to-gray-50 flex items-center justify-center">
-              <svg viewBox="0 0 120 80" fill="none" className="w-32 h-20 opacity-30">
-                <rect x="30" y="20" width="60" height="50" rx="4" stroke="#005EB8" strokeWidth="2" />
-                <rect x="45" y="5" width="30" height="55" rx="2" stroke="#005EB8" strokeWidth="2" />
-                <rect x="54" y="12" width="12" height="4" rx="1" fill="#005EB8" />
-                <rect x="58" y="8" width="4" height="12" rx="1" fill="#005EB8" />
-                <rect x="38" y="30" width="10" height="10" rx="1.5" fill="#005EB8" opacity="0.3" />
-                <rect x="55" y="30" width="10" height="10" rx="1.5" fill="#005EB8" opacity="0.3" />
-                <rect x="72" y="30" width="10" height="10" rx="1.5" fill="#005EB8" opacity="0.3" />
-                <rect x="38" y="46" width="10" height="10" rx="1.5" fill="#005EB8" opacity="0.3" />
-                <rect x="72" y="46" width="10" height="10" rx="1.5" fill="#005EB8" opacity="0.3" />
-                <rect x="55" y="50" width="10" height="20" rx="2" fill="#005EB8" opacity="0.5" />
-              </svg>
-            </div>
-          );
-        })()}
-        <div className="p-6 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-          <div className="flex-1">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-              {hospital.name}{" "}
-              {hospital.type === "UTC"
-                ? "UTC"
-                : hospital.type === "MIU"
-                  ? "MIU"
-                  : "A&E"}{" "}
-              Waiting Times
-            </h1>
+  // Quietest / busiest hour from this unit's own readings, for the wait card.
+  const usualTimes = (() => {
+    if (!patterns) return null;
+    let hi = -1, lo = -1;
+    patterns.byHour.forEach((v, i) => {
+      if (v === null) return;
+      if (hi < 0 || v > (patterns.byHour[hi] as number)) hi = i;
+      if (lo < 0 || v < (patterns.byHour[lo] as number)) lo = i;
+    });
+    if (hi < 0 || hi === lo) return null;
+    const label = (h: number) =>
+      h === 0 ? "midnight" : h === 12 ? "midday" : h < 12 ? `${h}am` : `${h - 12}pm`;
+    return { quiet: label(lo), busy: label(hi) };
+  })();
 
-            {/* Also known as */}
-            {hospital.aliases && (
-              <p className="text-sm text-gray-500 mt-1">
-                Also known as: {hospital.aliases}
-              </p>
-            )}
+  // One-line comparison with the rest of the region, used in the About section.
+  const contextLine = (() => {
+    if (!isLive) return null;
+    const regionHospitals = allHospitals.filter(
+      (h) => h.region === hospital.region && h.wait_minutes !== null
+    );
+    if (regionHospitals.length < 2) return null;
+    const avgWait = Math.round(
+      regionHospitals.reduce((sum, h) => sum + (h.wait_minutes || 0), 0) /
+        regionHospitals.length
+    );
+    const diff = hospital.wait_minutes! - avgWait;
+    return (
+      <>
+        The latest reading puts {hospital.name} at {hospital.wait_band ? "" : "roughly "}
+        <strong>
+          {waitText(hospital.wait_minutes!, hospital.wait_band)
+            .replace(/^Over/, "over")
+            .replace(/^Under/, "under")}
+        </strong>
+        , against a typical <strong>{formatWaitTime(avgWait)}</strong> across{" "}
+        {hospital.region}.{" "}
+        {diff > 30
+          ? "That is noticeably above the area norm, so a nearby department may be quicker."
+          : diff < -30
+            ? "That is comfortably below the area norm right now."
+            : "That is roughly in line with neighbouring departments."}
+      </>
+    );
+  })();
 
-            <div className="flex flex-wrap items-center gap-3 mt-3">
-              <span
-                className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                  hospital.opening_hours?.includes("24")
-                    ? "bg-green-50 text-green-700"
-                    : "bg-gray-100 text-gray-600"
-                }`}
-              >
-                {hospital.opening_hours?.includes("24")
-                  ? "Open 24/7"
-                  : hospital.opening_hours || "Check hours"}
-              </span>
-              <span className="text-xs text-gray-500">{hospital.city}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                hospital.type === "UTC"
-                  ? "bg-purple-50 text-purple-700"
-                  : "bg-blue-50 text-blue-700"
-              }`}>
-                {hospital.type === "UTC"
-                  ? "Urgent Treatment Centre"
-                  : hospital.type === "MIU"
-                    ? "Minor Injuries Unit"
-                    : "A&E"}
-              </span>
-            </div>
+  // Short facts shown in one strip under the hero.
+  const quickerNearby =
+    isLive && !hospital.wait_band
+      ? nearby
+          .filter(
+            (h) =>
+              h.wait_minutes !== null &&
+              !h.wait_band &&
+              h.wait_minutes <= hospital.wait_minutes! - 30 &&
+              h.distance <= 50
+          )
+          .sort((a, b) => a.distance - b.distance)[0]
+      : undefined;
+  const facts: { label: string; value: string; sub?: string; href?: string }[] = [];
+  if (usualTimes) {
+    facts.push({ label: "Usually quietest", value: `Around ${usualTimes.quiet}` });
+    facts.push({ label: "Usually busiest", value: `Around ${usualTimes.busy}` });
+  }
+  if (hospital.typical_pct_within_4h !== null) {
+    facts.push({
+      label: "Seen within 4 hours",
+      value: `${hospital.typical_pct_within_4h}%`,
+      sub: hospital.typical_period ?? undefined,
+    });
+  }
+  if (hospital.patients_waiting !== null) {
+    facts.push({ label: "Patients waiting", value: String(hospital.patients_waiting) });
+  }
+  if (quickerNearby) {
+    facts.push({
+      label: "Quicker nearby",
+      value: quickerNearby.name,
+      sub: `${formatWaitTime(quickerNearby.wait_minutes!)} · ${Math.max(1, Math.round(quickerNearby.distance / KM_PER_MILE))} mi`,
+      href: `/hospitals/${quickerNearby.slug}`,
+    });
+  } else if (nearby[0]) {
+    facts.push({
+      label: "Nearest other department",
+      value: nearby[0].name,
+      sub: `${Math.max(1, Math.round(nearby[0].distance / KM_PER_MILE))} mi away`,
+      href: `/hospitals/${nearby[0].slug}`,
+    });
+  }
+  const shownFacts = facts.slice(0, 4);
 
-            <p className="text-xs text-gray-500 mt-3">
-              Updated{" "}
-              {hospital.source_timestamp
-                ? formatUkTime(hospital.source_timestamp)
-                : "—"}{" "}
-              &middot; sourced from {hospital.trust_name}
-            </p>
-          </div>
-
-          {/* Wait Time Display */}
-          <div className="bg-gray-50 rounded-xl p-6 text-center min-w-[200px]">
-            <p className="text-xs text-gray-500 uppercase tracking-wider font-medium mb-2">
-              {hospital.wait_minutes !== null
-                ? `Current wait (${hospital.type === "AE" ? "A&E" : hospital.type})`
-                : hospital.typical_wait_minutes !== null
-                  ? "Typical wait"
-                  : "Current wait"}
-            </p>
-            {hospital.wait_minutes !== null ? (
-              <>
-                <div className="flex items-center justify-center gap-2">
-                  <span
-                    className={`w-3 h-3 rounded-full ${severityDotColor(severity)}`}
-                  />
-                  {hospital.wait_band ? (
-                    <span className="text-3xl font-bold text-gray-900">
-                      {hospital.wait_band}
-                    </span>
-                  ) : (
-                    <span className="text-5xl font-bold text-gray-900">
-                      {hospital.wait_minutes}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-gray-500 mt-1">
-                  {hospital.wait_band
-                    ? "as published by the trust (a band, not an exact time)"
-                    : <>minutes &middot; ~ {formatWaitTime(hospital.wait_minutes)}</>}
-                </p>
-                {change !== null && !hospital.wait_band && (
-                  <p
-                    className={`text-sm mt-2 font-medium ${
-                      change < 0 ? "text-green-600" : change > 0 ? "text-red-600" : "text-gray-500"
-                    }`}
-                  >
-                    {change > 0 ? "+" : ""}
-                    {change} min vs previous reading
-                  </p>
-                )}
-              </>
-            ) : hospital.typical_wait_minutes !== null ? (
-              <div>
-                <p className="text-sm text-gray-500">No live feed — typical wait</p>
-                <div className="mt-1">
-                  <p className="text-4xl font-bold text-gray-700">
-                    {hospital.typical_wait_minutes}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    minutes &middot; ~ {formatWaitTime(hospital.typical_wait_minutes)}
-                  </p>
-                  {hospital.typical_pct_within_4h !== null && (
-                    <p className="text-xs text-gray-500 mt-2">
-                      {hospital.typical_pct_within_4h}% seen within 4 hours
+  const nearbyList =
+    nearby.length > 0 ? (
+      <>
+        <ul className="divide-y divide-gray-100">
+          {nearby.map((h) => {
+            const s = waitSeverity(h.wait_minutes);
+            const miles = h.distance / KM_PER_MILE;
+            return (
+              <li key={h.id}>
+                <Link
+                  href={`/hospitals/${h.slug}`}
+                  className="group flex items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-gray-900 group-hover:text-[#005EB8]">
+                      {h.name}
                     </p>
-                  )}
-                  <p className="text-[11px] text-gray-400 mt-2 leading-snug">
-                    Estimate from {hospital.typical_source} official
-                    statistics ({hospital.typical_period}) — not live
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <p className="text-lg text-gray-500">Live wait unavailable</p>
-                {nationalAvg > 0 && (
-                  <div className="mt-2">
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">
-                      National average (all live departments)
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {h.type === "AE" ? "A&E" : h.type} · {miles < 1 ? "under 1 mi" : `${Math.round(miles)} mi`}
+                      {h.city ? ` · ${h.city}` : ""}
                     </p>
-                    <p className="text-3xl font-bold text-gray-500">{nationalAvg}</p>
-                    <p className="text-sm text-gray-500">minutes</p>
                   </div>
+                  <div className="shrink-0 text-right">
+                    {h.wait_minutes !== null ? (
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                        <span className={`h-2 w-2 rounded-full ${severityDotColor(s)}`} />
+                        {h.wait_band ?? formatWaitTime(h.wait_minutes)}
+                      </span>
+                    ) : h.typical_wait_minutes !== null ? (
+                      <span className="text-xs text-gray-500">
+                        typically {formatWaitTime(h.typical_wait_minutes)}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-gray-400">no live wait</span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {hospital.city && (
+            <Link href={`/towns/${townSlug(hospital.city)}`} className="font-medium text-[#005EB8] hover:underline">
+              All near {hospital.city} &rarr;
+            </Link>
+          )}
+          <Link href="/near-me" className="font-medium text-[#005EB8] hover:underline">
+            Use my location
+          </Link>
+        </div>
+      </>
+    ) : null;
+
+  const SECTION = "border-t border-gray-200 pt-8 mt-8 first:border-t-0 first:pt-0 first:mt-0";
+  const H2 = "text-xl font-semibold tracking-tight text-gray-900";
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#003087] to-[#005EB8] text-white">
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt={`${hospital.name} hospital building`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            priority
+            unoptimized
+          />
+        )}
+        <div
+          className={`absolute inset-0 ${
+            imageUrl
+              ? "bg-gradient-to-t from-[#00163d] via-[#00163d]/70 to-[#00163d]/25"
+              : "bg-[radial-gradient(circle_at_85%_15%,rgba(255,255,255,0.14),transparent_45%)]"
+          }`}
+        />
+        <div className="relative flex min-h-[340px] flex-col p-5 sm:p-8 md:min-h-[400px] md:p-10">
+          <nav aria-label="Breadcrumb" className="truncate text-sm text-white/75">
+            <Link href="/" className="hover:text-white">Home</Link>
+            <span className="mx-1.5 text-white/40">/</span>
+            <Link href="/hospitals" className="hover:text-white">Hospitals</Link>
+            {hospital.region && (
+              <>
+                <span className="mx-1.5 text-white/40">/</span>
+                <Link href={`/regions/${regionSlug}`} className="hover:text-white">{hospital.region}</Link>
+              </>
+            )}
+          </nav>
+
+          <div className="mt-auto flex flex-col gap-6 pt-16 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 max-w-2xl">
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm ring-1 ring-white/25">
+                  <span className={`h-1.5 w-1.5 rounded-full ${isOpen247 ? "bg-green-400" : "bg-white/60"}`} />
+                  {isOpen247 ? "Open 24/7" : hospital.opening_hours?.replace(/^Open:?\s*/i, "").replace(/\.$/, "") || "Check opening hours"}
+                </span>
+                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm ring-1 ring-white/25">
+                  {deptLong}
+                </span>
+              </div>
+              <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                {hospital.name}
+              </h1>
+              <p className="mt-2 text-base text-white/85 md:text-lg">
+                {deptShort} waiting times
+                {hospital.city && (
+                  <>
+                    {" · "}
+                    <Link href={`/towns/${townSlug(hospital.city)}`} className="underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                      {hospital.city}
+                    </Link>
+                  </>
+                )}
+              </p>
+              {hospital.aliases && (
+                <p className="mt-1 text-sm text-white/70">Also known as {hospital.aliases}</p>
+              )}
+            </div>
+
+            {/* Wait */}
+            <div className="w-full shrink-0 rounded-2xl bg-white p-5 text-gray-900 shadow-2xl shadow-black/30 sm:w-auto sm:min-w-[280px]">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  {isLive ? "Current wait" : hasTypical ? "Typical wait" : "Current wait"}
+                </p>
+                {isLive ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                    <span className="relative flex h-2 w-2">
+                      <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${tone.dot}`} />
+                      <span className={`relative inline-flex h-2 w-2 rounded-full ${tone.dot}`} />
+                    </span>
+                    Live
+                  </span>
+                ) : (
+                  <span className="text-xs font-medium text-gray-500">Not live</span>
                 )}
               </div>
-            )}
-
-            <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-2 gap-3">
-              {hospital.patients_waiting !== null && (
-                <div>
-                  <p className="text-xs text-gray-500">Patients Waiting</p>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {hospital.patients_waiting}
+              {isLive && hospital.wait_band ? (
+                <>
+                  <p className={`mt-2 text-3xl font-bold tracking-tight ${tone.text}`}>{hospital.wait_band}</p>
+                  <p className="mt-1 text-xs text-gray-500">Band published by the trust</p>
+                </>
+              ) : isLive || hasTypical ? (
+                <>
+                  <p className={`mt-1 flex items-baseline gap-1.5 ${isLive ? tone.text : "text-gray-800"}`}>
+                    <span className="text-6xl font-bold tracking-tight tabular-nums">
+                      {isLive ? hospital.wait_minutes : hospital.typical_wait_minutes}
+                    </span>
+                    <span className="text-lg font-semibold">min</span>
                   </p>
-                </div>
-              )}
-              {hospital.total_patients !== null && (
-                <div>
-                  <p className="text-xs text-gray-500">Total in Dept</p>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {hospital.total_patients}
+                  <p className="mt-1 text-sm text-gray-600">
+                    About {formatWaitTime((isLive ? hospital.wait_minutes : hospital.typical_wait_minutes)!)}
+                    {isLive && change !== null && change !== 0 && (
+                      <span className={`ml-2 font-semibold ${change < 0 ? "text-green-700" : "text-red-700"}`}>
+                        {change > 0 ? "▲ +" : "▼ "}
+                        {change} min
+                      </span>
+                    )}
                   </p>
-                </div>
+                  {!isLive && (
+                    <p className="mt-1 text-xs text-gray-500">
+                      From {hospital.typical_source} statistics, {hospital.typical_period}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-2xl font-semibold text-gray-700">Unavailable</p>
+                  {nationalAvg > 0 && (
+                    <p className="mt-1 text-sm text-gray-500">UK average: {formatWaitTime(nationalAvg)}</p>
+                  )}
+                </>
               )}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Source Link */}
-        {hospital.trust_source_url && (
-          <div className="mt-6 pt-4 border-t border-gray-100 flex items-center gap-2">
-            <span className="text-xs text-gray-500">Source:</span>
+      {/* Actions + source */}
+      <div className="flex flex-col gap-4 border-b border-gray-200 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#005EB8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004f99]"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path d="m3 11 18-8-8 18-2-8-8-2Z" />
+            </svg>
+            Directions
+          </a>
+          {hospital.phone && (
             <a
-              href={hospital.trust_source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-[#005EB8] hover:underline"
+              href={`tel:${hospital.phone}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800 ring-1 ring-gray-300 transition hover:ring-gray-400"
             >
-              {hospital.trust_name} A&E Waiting Times
+              Call {hospital.phone}
             </a>
-          </div>
-        )}
+          )}
+          {nearby.length > 0 && (
+            <Link
+              href={compareUrl}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800 ring-1 ring-gray-300 transition hover:ring-gray-400"
+            >
+              Compare nearby
+            </Link>
+          )}
         </div>
+        <p className="text-xs text-gray-500">
+          {hospital.source_timestamp && `Updated ${formatUkTime(hospital.source_timestamp)} · `}Source:{" "}
+          {hospital.trust_source_url ? (
+            <a href={hospital.trust_source_url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#005EB8] hover:underline">
+              {hospital.trust_name}
+            </a>
+          ) : (
+            hospital.trust_name
+          )}
+        </p>
       </div>
 
-      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mb-8" />
+      {/* Fact strip */}
+      {shownFacts.length >= 2 && (
+        <dl
+          className={`mt-6 grid grid-cols-2 overflow-hidden rounded-2xl bg-gray-200 gap-px ring-1 ring-gray-200 ${
+            shownFacts.length >= 4 ? "lg:grid-cols-4" : shownFacts.length === 3 ? "lg:grid-cols-3" : ""
+          }`}
+        >
+          {shownFacts.map((f, i) => (
+            <div
+              key={f.label}
+              className={`bg-white p-4 sm:p-5 ${
+                shownFacts.length % 2 === 1 && i === shownFacts.length - 1 ? "col-span-2 lg:col-span-1" : ""
+              }`}
+            >
+              <dt className="text-xs font-medium text-gray-500">{f.label}</dt>
+              <dd className="mt-1">
+                {f.href ? (
+                  <Link href={f.href} className="block truncate text-base font-semibold text-[#005EB8] hover:underline">
+                    {f.value}
+                  </Link>
+                ) : (
+                  <span className="block truncate text-base font-semibold text-gray-900">{f.value}</span>
+                )}
+                {f.sub && <span className="mt-0.5 block text-xs text-gray-500">{f.sub}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-8">
-        {/* Left Column */}
-        <div className="min-w-0 space-y-8">
-          {/* About */}
-          {descriptionParas.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">
-                About {hospital.name}
-              </h2>
-              <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
+      <AdSlot unit="Aewaittimes_Uk_Leaderboard" className="mt-8" />
+
+      {/* Below xl the sidebar drops to the bottom, so nearby goes up here */}
+      {nearbyList && (
+        <section className="mt-8 xl:hidden">
+          <h2 className={H2}>Nearby departments</h2>
+          <div className="mt-2">{nearbyList}</div>
+        </section>
+      )}
+
+      <div className="mt-8 grid grid-cols-1 gap-10 border-t border-gray-200 pt-8 xl:border-t-0 xl:pt-0 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {trendShown && (
+            <section className={SECTION}>
+              <WaitTrendChart readings={trendReadings} hospitalName={hospital.name} />
+            </section>
+          )}
+
+          {trendShown && patterns && <AdRepeater />}
+
+          {patterns && (
+            <section className={SECTION}>
+              <WaitPatterns patterns={patterns} hospitalName={hospital.name} />
+            </section>
+          )}
+
+          {(trendShown || patterns) && <AdRepeater />}
+
+          {(descriptionParas.length > 0 || contextLine) && (
+            <section className={SECTION}>
+              <h2 className={H2}>About {hospital.name}</h2>
+              <div className="mt-4 space-y-4 text-[15px] leading-7 text-gray-700">
                 {descriptionParas.map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
+                {contextLine && <p>{contextLine}</p>}
               </div>
-            </div>
+              {hospital.type === "AE" && (
+                <Link
+                  href="/guides/ae-or-utc"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#005EB8] hover:underline"
+                >
+                  Not sure you need A&E? Compare it with an urgent treatment centre &rarr;
+                </Link>
+              )}
+            </section>
           )}
-
-          {/* Only after About, so it never stacks directly under the leaderboard */}
-          {descriptionParas.length > 0 && <AdRepeater />}
-
-          {/* Hospital Details */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Hospital details
-            </h2>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              {hospital.address && (
-                <div>
-                  <dt className="text-gray-500">Address</dt>
-                  <dd className="text-gray-900 mt-0.5">{hospital.address}</dd>
-                </div>
-              )}
-              {hospital.city && (
-                <div>
-                  <dt className="text-gray-500">City</dt>
-                  <dd className="text-gray-900 mt-0.5">
-                    <Link
-                      href={`/towns/${townSlug(hospital.city)}`}
-                      className="text-[#005EB8] hover:underline"
-                    >
-                      {hospital.city}
-                    </Link>
-                    {hospital.postcode ? `, ${hospital.postcode}` : ""}
-                  </dd>
-                </div>
-              )}
-              {hospital.phone && (
-                <div>
-                  <dt className="text-gray-500">Phone</dt>
-                  <dd className="mt-0.5">
-                    <a
-                      href={`tel:${hospital.phone}`}
-                      className="text-[#005EB8] hover:underline"
-                    >
-                      {hospital.phone}
-                    </a>
-                  </dd>
-                </div>
-              )}
-              {hospital.opening_hours && (
-                <div>
-                  <dt className="text-gray-500">Opening Hours</dt>
-                  <dd className="text-gray-900 mt-0.5">
-                    {hospital.opening_hours}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-gray-500">
-                  {operatorName(hospital.trust_name) ? "NHS Trust" : "Data source"}
-                </dt>
-                <dd className="text-gray-900 mt-0.5">
-                  {operatorName(hospital.trust_name) ?? hospital.trust_name}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-gray-500">Type</dt>
-                <dd className="text-gray-900 mt-0.5">
-                  {hospital.type === "UTC"
-                    ? "Urgent Treatment Centre"
-                    : hospital.type === "MIU"
-                      ? "Minor Injuries Unit"
-                      : "Accident & Emergency (Type 1)"}
-                </dd>
-              </div>
-            </dl>
-          </div>
 
           <AdSlot unit="Aewaittimes_Uk_In_Content" />
 
-          {/* Departments */}
-          {departments.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                Departments & Services
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {departments.map((dept) => (
-                  <div key={dept} className="flex items-center gap-2 py-1.5">
-                    <svg className="w-4 h-4 text-[#005EB8] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                    <span className="text-sm text-gray-700">{dept}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Wait-time trend */}
-          <WaitTrendChart readings={trendReadings} hospitalName={hospital.name} />
-
-          <AdRepeater />
-
-          {/* Busiest / quietest times */}
-          {patterns && <WaitPatterns patterns={patterns} hospitalName={hospital.name} />}
-
-          {/* 24-Hour History */}
-          {readings.length > 0 && (
-            <HospitalHistory readings={readings} hospitalName={hospital.name} />
-          )}
-
-          {(patterns || readings.length > 0) && <AdRepeater />}
-
-          {/* Regional context */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">
-              {hospital.name} in context
-            </h2>
-            <p className="text-sm text-gray-600 leading-relaxed mb-4">
-              {hospital.wait_minutes !== null ? (
-                <>
-                  The latest reading puts {hospital.name} at{" "}
-                  {hospital.wait_band ? "" : "roughly "}
-                  <strong>{waitText(hospital.wait_minutes, hospital.wait_band).replace(/^Over/, "over").replace(/^Under/, "under")}</strong>.{" "}
-                  {(() => {
-                    const regionHospitals = allHospitals.filter(
-                      (h) => h.region === hospital.region && h.wait_minutes !== null
-                    );
-                    if (regionHospitals.length < 2) return null;
-                    const avgWait = Math.round(
-                      regionHospitals.reduce((sum, h) => sum + (h.wait_minutes || 0), 0) /
-                        regionHospitals.length
-                    );
-                    const diff = hospital.wait_minutes! - avgWait;
-                    return (
-                      <>
-                        Across {hospital.region} the typical figure is around{" "}
-                        <strong>{formatWaitTime(avgWait)}</strong>.{" "}
-                        {diff > 30
-                          ? `That puts this department noticeably above the area norm — the nearby-alternatives panel may show a shorter queue.`
-                          : diff < -30
-                            ? `That is comfortably below the area norm, suggesting a relatively quiet department right now.`
-                            : `That places it roughly in line with neighbouring departments.`}
-                      </>
-                    );
-                  })()}
-                </>
-              ) : (
-                `No recent data is available for ${hospital.name}. Refresh later or contact the trust directly for up-to-the-minute information.`
+          <section className={SECTION}>
+            <h2 className={H2}>Hospital details</h2>
+            <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
+              {(hospital.address || hospital.postcode) && (
+                <DetailRow label="Address" icon="pin">
+                  {hospital.address || hospital.city}
+                  {hospital.postcode && !hospital.address?.includes(hospital.postcode) ? `, ${hospital.postcode}` : ""}
+                  <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="mt-0.5 block font-medium text-[#005EB8] hover:underline">
+                    Get directions
+                  </a>
+                </DetailRow>
               )}
-            </p>
-            {hospital.type === "AE" && (
-              <Link
-                href="/guides/ae-or-utc"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#005EB8] hover:underline"
-              >
-                Wondering whether you actually need A&E?
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path d="M5 12h14m-7-7 7 7-7 7" />
-                </svg>
-              </Link>
+              {hospital.phone && (
+                <DetailRow label="Phone" icon="phone">
+                  <a href={`tel:${hospital.phone}`} className="font-medium text-[#005EB8] hover:underline">
+                    {hospital.phone}
+                  </a>
+                </DetailRow>
+              )}
+              <DetailRow label="Opening hours" icon="clock">
+                {isOpen247
+                  ? "Open 24 hours, every day"
+                  : hospital.opening_hours?.replace(/^Open:?\s*/i, "").replace(/\.$/, "") || "Check with the hospital"}
+              </DetailRow>
+              <DetailRow label={operator ? "NHS trust" : "Data source"} icon="building">
+                {operator ?? hospital.trust_name}
+              </DetailRow>
+              <DetailRow label="Type" icon="cross">
+                {hospital.type === "AE" ? "Accident & Emergency (Type 1)" : deptLong}
+              </DetailRow>
+              {hospital.city && (
+                <DetailRow label="Town" icon="map">
+                  <Link href={`/towns/${townSlug(hospital.city)}`} className="font-medium text-[#005EB8] hover:underline">
+                    {hospital.city}
+                  </Link>
+                </DetailRow>
+              )}
+            </dl>
+            {departments.length > 0 && (
+              <>
+                <h3 className="mt-6 text-sm font-semibold text-gray-900">Departments &amp; services</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {departments.map((dept) => (
+                    <li key={dept} className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                      {dept}
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
-          </div>
+          </section>
 
           <AdRepeater />
 
-          {/* Hospital-specific FAQ */}
+          {readings.length > 0 && (
+            <>
+              <section className={SECTION}>
+                <HospitalHistory readings={readings} hospitalName={hospital.name} />
+              </section>
+              <AdRepeater />
+            </>
+          )}
+
           {hospitalFaqs.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                Common Questions About {hospital.name}
-              </h2>
-              <div className="space-y-4">
+            <section className={SECTION}>
+              <h2 className={H2}>Common questions about {hospital.name}</h2>
+              <div className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
                 {hospitalFaqs.map((faq, i) => (
-                  <div key={i} className="border-b border-gray-100 last:border-0 pb-4 last:pb-0">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-1.5">
+                  <details key={i} className="group py-4" open={i === 0}>
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
                       {faq.q}
-                    </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      {faq.a}
-                    </p>
-                  </div>
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-transform group-open:rotate-45">
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                      </span>
+                    </summary>
+                    <p className="mt-2 pr-10 text-sm leading-relaxed text-gray-600">{faq.a}</p>
+                  </details>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {hospitalFaqs.length > 0 && <AdRepeater />}
         </div>
 
-        {/* Right Column */}
-        <div className="space-y-8">
+        {/* Sidebar */}
+        <aside className="space-y-8">
           <AdSlot unit="Aewaittimes_Uk_Sidebar_Top" />
 
-          {/* Nearby Alternatives */}
-          {nearby.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                Other Departments Nearby
-              </h2>
-              <div className="space-y-4">
-                {nearby.map((h) => {
-                  const s = waitSeverity(h.wait_minutes);
-                  return (
-                    <Link
-                      key={h.id}
-                      href={`/hospitals/${h.slug}`}
-                      className="block p-4 rounded-xl border border-gray-100 hover:shadow-sm hover:border-gray-200 transition-all"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="text-xs text-gray-500 mb-0.5">
-                            {h.distance.toFixed(1)} km
-                          </p>
-                          <p className="text-sm font-medium text-gray-900">
-                            {h.name}
-                          </p>
-                          <p className="text-xs text-gray-500">{h.city}</p>
-                          {h.type === "UTC" && (
-                            <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-purple-700">
-                              UTC
-                            </span>
-                          )}
-                        </div>
-                        {h.wait_minutes !== null ? (
-                          <div className="text-right">
-                            <div className="flex items-center gap-1">
-                              <span
-                                className={`w-2 h-2 rounded-full ${severityDotColor(s)}`}
-                              />
-                              <span className="text-sm font-bold text-gray-900">
-                                {h.wait_band ?? h.wait_minutes}
-                              </span>
-                              {!h.wait_band && <span className="text-xs text-gray-500">min</span>}
-                            </div>
-                            {!h.wait_band && (
-                              <p className="text-xs text-gray-500">
-                                ~ {formatWaitTime(h.wait_minutes)}
-                              </p>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="text-right">
-                            <span className="text-xs text-gray-500">
-                              No live data
-                            </span>
-                            {h.avg_wait !== null && (
-                              <p className="text-xs text-gray-500 mt-0.5">
-                                Avg: {h.avg_wait} min
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-              {hospital.city && (
-                <Link
-                  href={`/towns/${townSlug(hospital.city)}`}
-                  className="mt-4 block text-center text-sm text-[#005EB8] hover:underline"
-                >
-                  All A&E and urgent care near {hospital.city} &rarr;
-                </Link>
-              )}
-              <Link
-                href={`/compare/?h=${[hospital.slug, ...nearby.slice(0, 3).map((h) => h.slug)].join(",")}`}
-                className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#005EB8] text-white px-4 py-2.5 text-sm font-semibold hover:bg-[#00529E] transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path d="M9 7h6m-6 5h6m-6 5h6M4.5 7h.008v.008H4.5V7Zm0 5h.008v.008H4.5V12Zm0 5h.008v.008H4.5V17Z" />
-                </svg>
-                Compare these side by side
-              </Link>
-              <Link
-                href="/near-me"
-                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-[#005EB8] hover:underline"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                  <circle cx="12" cy="9" r="2.5" />
-                </svg>
-                Find by my location
-              </Link>
+          {nearbyList && (
+            <div className="hidden rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 xl:block">
+              <h2 className="text-base font-semibold text-gray-900">Nearby departments</h2>
+              <div className="mt-1">{nearbyList}</div>
             </div>
           )}
 
-          {/* Queue colour guide */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">
-              Queue Colour Guide
-            </h2>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-green-500" />
-                <span className="text-gray-600">Wait &lt; 120 mins</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-amber-500" />
-                <span className="text-gray-600">Wait 120-240 mins</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500" />
-                <span className="text-gray-600">Wait &gt; 240 mins</span>
-              </div>
-            </div>
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Related guides</h2>
+            <ul className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
+              {[
+                { href: "/guides/ae-or-utc", label: "A&E or urgent treatment centre?" },
+                { href: "/guides/reduce-ae-wait", label: "Practical ways to shorten your wait" },
+                { href: "/guides/busiest-times-ae", label: "Best and worst times to arrive" },
+              ].map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="flex items-center justify-between py-3 text-sm font-medium text-gray-800 hover:text-[#005EB8]">
+                    {g.label}
+                    <span aria-hidden className="text-gray-400">&rarr;</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Related Guides */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-6">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">
-              Related guides
-            </h2>
-            <div className="space-y-2.5">
-              <Link
-                href="/guides/ae-or-utc"
-                className="block p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:shadow-sm text-sm font-medium text-gray-900 transition-all"
-              >
-                A&E vs UTC — picking the right door
-              </Link>
-              <Link
-                href="/guides/reduce-ae-wait"
-                className="block p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:shadow-sm text-sm font-medium text-gray-900 transition-all"
-              >
-                Practical ways to shorten your time
-              </Link>
-              <Link
-                href="/guides/busiest-times-ae"
-                className="block p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:shadow-sm text-sm font-medium text-gray-900 transition-all"
-              >
-                Best &amp; worst hours to arrive
-              </Link>
-            </div>
-          </div>
-
-          {/* Accuracy note */}
-          <div className="bg-green-50 rounded-2xl border border-green-200 p-5">
-            <div className="flex items-center gap-2 mb-2">
-              <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-              </svg>
-              <span className="text-sm font-semibold text-green-800">Checked for accuracy</span>
-            </div>
-            <p className="text-xs text-green-700 leading-relaxed">
-              Page content is periodically verified against official sources. All queue data comes from NHS Trust dashboards and government statistical releases.
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Colour key</h2>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600 xl:flex-col">
+              <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-green-500" />Under 2 hours</li>
+              <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-amber-500" />2 to 4 hours</li>
+              <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />Over 4 hours</li>
+            </ul>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">
+              Figures come from NHS trust dashboards and official statistics. In an emergency, call 999.
             </p>
           </div>
 
           <AdSlot unit="Aewaittimes_Uk_Sidebar_Bottom" className="xl:sticky xl:top-36" />
-        </div>
+        </aside>
       </div>
       <PageTrust />
+    </div>
+  );
+}
+
+const KM_PER_MILE = 1.609344;
+
+const TONES = {
+  short: { card: "bg-green-50 ring-green-200", text: "text-green-800", dot: "bg-green-500" },
+  moderate: { card: "bg-amber-50 ring-amber-200", text: "text-amber-800", dot: "bg-amber-500" },
+  long: { card: "bg-red-50 ring-red-200", text: "text-red-800", dot: "bg-red-500" },
+  unknown: { card: "bg-gray-50 ring-gray-200", text: "text-gray-800", dot: "bg-gray-400" },
+} as const;
+
+const ICONS: Record<string, string> = {
+  pin: "M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  phone:
+    "M3 5a2 2 0 0 1 2-2h2.3a1 1 0 0 1 .95.68l1.2 3.6a1 1 0 0 1-.5 1.2L7.4 9.6a11 11 0 0 0 7 7l1.1-1.6a1 1 0 0 1 1.2-.5l3.6 1.2a1 1 0 0 1 .7.95V19a2 2 0 0 1-2 2h-1C9.7 21 3 14.3 3 6V5Z",
+  clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  building: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16m0-10h2a2 2 0 0 1 2 2v8M3 21h18M8 7h4M8 11h4M8 15h4",
+  cross: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z",
+  map: "m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
+};
+
+function DetailRow({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon: keyof typeof ICONS;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex gap-3">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#005EB8]/10 text-[#005EB8]">
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <path d={ICONS[icon]} />
+        </svg>
+      </span>
+      <div className="min-w-0">
+        <dt className="text-xs text-gray-500">{label}</dt>
+        <dd className="mt-0.5 text-gray-900">{children}</dd>
+      </div>
     </div>
   );
 }
