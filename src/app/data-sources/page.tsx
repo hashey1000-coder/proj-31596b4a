@@ -42,15 +42,15 @@ const NATIONS: {
   },
   {
     nation: "Wales",
-    live: "The NHS Wales national emergency-department waiting-times feed.",
+    live: "None. NHS Wales no longer publishes live A&E waiting times, so we show no live figure for Welsh departments.",
     typical:
-      "StatsWales emergency-department performance statistics, used for a typical wait where the live feed does not cover a site.",
+      "StatsWales emergency-department performance statistics (the share of patients seen within 4 hours), used for every Welsh department's typical wait.",
     links: [
-      { label: "NHS Wales — A&E waiting times", href: "https://aeinfo.nhs.wales/" },
       {
         label: "StatsWales — emergency department performance",
-        href: "https://statswales.gov.wales/Catalogue/Health-and-Social-Care/NHS-Hospital-Waiting-Times/Emergency-Department",
+        href: "https://stats.gov.wales/en-GB/3ce1cc28-0625-4674-89d6-9cf3a56f2d9c",
       },
+      { label: "NHS 111 Wales — find local services", href: "https://111.wales.nhs.uk/localservices/" },
     ],
   },
   {

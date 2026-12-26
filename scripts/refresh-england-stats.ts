@@ -15,7 +15,7 @@ import path from "path";
 import Database from "better-sqlite3";
 
 const DEFAULT_URL =
-  "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/11/October-2026-CSV-WD35qg.csv";
+  "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/12/November-2026-CSV-Y76asW.csv";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 

@@ -31,7 +31,9 @@ export const SOURCES: SourceConfig[] = [
   // --- JSON API ---
   {
     name: "University Hospitals Birmingham NHS Foundation Trust",
-    sourceUrl: "https://trustmigration.uhbdev.co.uk/AE_API/api.php",
+    // Dec 2026: the trust's page moved to this API (the old trustmigration
+    // dev endpoint stopped responding). Same JSON shape: Site + WTBS minutes.
+    sourceUrl: "https://api.uhbdev.co.uk/api/ae-waiting-times",
     sourceType: "json",
     country: "England",
     region: "Birmingham & Solihull",
@@ -137,21 +139,11 @@ export const SOURCES: SourceConfig[] = [
   },
   // Lewisham/Greenwich WaitSmart returns 403
 
-  // Princess Alexandra Hospital (Harlow) — 3 departments
-  {
-    name: "The Princess Alexandra Hospital NHS Trust",
-    sourceUrl: "https://www.pah.nhs.uk/patients-visitors/waiting-times/urgent-and-emergency-care-waiting-times/",
-    sourceType: "generic",
-    country: "England",
-    region: "East of England",
-    hospitals: [
-      { siteKey: "Emergency Department (Adults)", name: "Princess Alexandra Hospital", slug: "princess-alexandra-hospital" },
-      { siteKey: "Children's Emergency Department", name: "Princess Alexandra Hospital Children's A&E", slug: "princess-alexandra-hospital-childrens-ae" },
-      // SDEC removed: the trust publishes no live SDEC wait — the "Same Day Emergency Care"
-      // heading is only a disclaimer paragraph, so matching it scraped a bogus wait from the
-      // adjacent adult-ED figures.
-    ],
-  },
+  // Princess Alexandra Hospital (Harlow): removed Dec 2026. The trust deleted
+  // its live urgent & emergency care waiting-times page and no longer
+  // publishes live ED waits; its pages fall back to NHS England typical waits.
+
+
 
   // --- Generic (cheerio pattern matching) ---
   // Barts Health removed their wait times page (404 as of Sep 2026)

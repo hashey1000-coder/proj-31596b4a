@@ -40,6 +40,34 @@ async function main() {
     }
   }
 
+  // Trust "Source" links shown on hospital pages. The DB persists across runs,
+  // so a changed upstream URL must be corrected here, idempotently.
+  const TRUST_LINK_FIXES: { slug: string; name?: string; url: string }[] = [
+    // UHB moved its live waits page (the old URL now redirects to a 404).
+    {
+      slug: "university-hospitals-birmingham-nhs-foundation-trust",
+      url: "https://www.uhb.nhs.uk/services/emergency-department/live-emergency-department-a-and-e-waiting-times/",
+    },
+    // PAH deleted its live waits page and no longer publishes live ED waits.
+    {
+      slug: "the-princess-alexandra-hospital-nhs-trust",
+      url: "https://www.pah.nhs.uk/services/emergency-departments-ed/",
+    },
+    // aeinfo.nhs.wales is decommissioned (and now warns against unofficial
+    // wait-time sites); Welsh figures come from StatsWales official statistics.
+    {
+      slug: "nhs-wales-via-aeinfo-nhs-wales",
+      name: "NHS Wales (via StatsWales)",
+      url: "https://stats.gov.wales/en-GB/3ce1cc28-0625-4674-89d6-9cf3a56f2d9c",
+    },
+  ];
+  for (const f of TRUST_LINK_FIXES) {
+    const r = f.name
+      ? db.prepare("UPDATE trusts SET source_url = ?, name = ? WHERE slug = ? AND (source_url != ? OR name != ?)").run(f.url, f.name, f.slug, f.url, f.name)
+      : db.prepare("UPDATE trusts SET source_url = ? WHERE slug = ? AND source_url != ?").run(f.url, f.slug, f.url);
+    if (r.changes) console.log(`  Updated trust source link: ${f.slug}`);
+  }
+
   // One-off data corrections for rows already persisted in the live DB.
   const CORRECTIONS: { slug: string; column: "city" | "region" | "lat" | "lng" | "type" | "opening_hours"; value: string | number }[] = [
     { slug: "herne-bay-utc", column: "city", value: "Herne Bay" }, // city was missing
