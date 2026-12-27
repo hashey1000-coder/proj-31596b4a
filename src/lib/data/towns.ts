@@ -134,7 +134,7 @@ export function getHourlyWaitProfile(units: NearbyUnit[]): HourlyWaitProfile | n
     .prepare(
       `SELECT hospital_id, scraped_at, wait_minutes FROM wait_readings
        WHERE hospital_id IN (${candidates.map(() => "?").join(",")})
-         AND wait_minutes IS NOT NULL AND wait_band IS NULL
+         AND wait_minutes IS NOT NULL AND wait_band IS NULL AND freshness != 'frozen'
          AND scraped_at > datetime('now', '-7 days')`
     )
     .all(...candidates.map((u) => u.id)) as { hospital_id: string; scraped_at: string; wait_minutes: number }[];

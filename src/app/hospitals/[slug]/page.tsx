@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   getHospitalBySlug,
   getHospitalReadings,
+  isFeedFrozen,
   getHospitalWaitPatterns,
   getAllHospitalsWithWaits,
   getNationalStats,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/utils";
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
+import { waitMetricFor } from "@/lib/wait-metric";
 import { WaitTrendChart } from "@/components/WaitTrendChart";
 import { WaitPatterns } from "@/components/WaitPatterns";
 import { PageTrust } from "@/components/PageTrust";
@@ -128,7 +130,12 @@ export default async function HospitalDetailPage({
   // A feed that published within the last week but has nothing current (a
   // stalled feed, or figures rejected by the plausibility check) is not the
   // same as a department with no feed at all.
-  const hasRecentFeed = trendReadings.some((r) => r.wait_minutes !== null);
+  // Repeating one exact figure for 12h+ gets a reading marked stuck; those
+  // are left out of every query, so say so rather than "no live feed".
+  const feedFrozen = !isLive && isFeedFrozen(hospital.id);
+  const hasRecentFeed = feedFrozen || trendReadings.some((r) => r.wait_minutes !== null);
+  // What this trust's figure measures, only where its own page says.
+  const metric = isLive ? waitMetricFor(hospital.slug, hospital.trust_name) : null;
   const trendShown =
     trendReadings.filter((r) => r.wait_minutes !== null).length >= 3;
   const operator = operatorName(hospital.trust_name);
@@ -364,7 +371,7 @@ export default async function HospitalDetailPage({
             <div className="w-full shrink-0 rounded-2xl bg-white p-5 text-gray-900 shadow-2xl shadow-black/30 sm:w-[360px]">
               <div className="flex items-center justify-between gap-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  {isLive ? "Current wait" : hasTypical ? "Typical wait" : "Current wait"}
+                  {isLive ? (metric?.label ?? "Current wait") : hasTypical ? "Typical wait" : "Current wait"}
                 </p>
                 {isLive ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600">
@@ -470,7 +477,7 @@ export default async function HospitalDetailPage({
           )}
         </div>
         <p className="text-xs text-gray-500">
-          {hospital.source_timestamp && `Updated ${formatUkTime(hospital.source_timestamp)} · `}Source:{" "}
+          {hospital.source_timestamp && `Checked ${formatUkTime(hospital.source_timestamp)} · `}Source:{" "}
           {hospital.trust_source_url ? (
             <a href={hospital.trust_source_url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#005EB8] hover:underline">
               {hospital.trust_name}
@@ -483,9 +490,11 @@ export default async function HospitalDetailPage({
 
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-gray-600">
         {isLive
-          ? `The wait shown is the latest figure ${hospital.trust_name} publishes for this department. `
+          ? `The wait shown is the latest figure ${hospital.trust_name} publishes for this department. ${metric ? `${metric.explain} ` : ""}`
           : hasTypical
-            ? hasRecentFeed
+            ? feedFrozen
+              ? "The live feed for this department has repeated exactly the same figure for over 12 hours, so it looks stuck. We show its typical wait from the latest official NHS statistics instead. "
+              : hasRecentFeed
               ? "The live feed for this department hasn't given a usable figure in the last couple of hours, so we show its typical wait from the latest official NHS statistics instead. "
               : "This department has no live feed, so we show its typical wait from the latest official NHS statistics. "
             : "There is no live or recent wait figure for this department. "}
@@ -756,6 +765,7 @@ function DetailRow({
 function generateHospitalFaqs(hospital: {
   name: string;
   slug?: string;
+  trust_name?: string | null;
   city: string | null;
   wait_minutes: number | null;
   wait_band?: string | null;
@@ -764,6 +774,10 @@ function generateHospitalFaqs(hospital: {
   postcode: string | null;
 }) {
   const faqs: { q: string; a: string }[] = [];
+  const metric =
+    hospital.wait_minutes !== null && hospital.slug
+      ? waitMetricFor(hospital.slug, hospital.trust_name)
+      : null;
   const deptLabel =
     hospital.type === "UTC" ? "UTC" : hospital.type === "MIU" ? "MIU" : "A&E";
 
@@ -789,7 +803,7 @@ function generateHospitalFaqs(hospital: {
       1
     ),
     a: hospital.wait_minutes !== null
-      ? `The most recent figure ${hospital.wait_band ? `is "${hospital.wait_band}"` : `shows roughly ${formatWaitTime(hospital.wait_minutes)} (${hospital.wait_minutes} minutes)`} at ${hospital.name}'s ${deptLabel}. This is pulled from the trust's public dashboard and refreshes regularly, but the actual time you wait will depend on how urgently you need treatment and how busy the department is when you arrive.`
+      ? `The most recent figure ${hospital.wait_band ? `is "${hospital.wait_band}"` : `shows roughly ${formatWaitTime(hospital.wait_minutes)} (${hospital.wait_minutes} minutes)`} at ${hospital.name}'s ${deptLabel}. This is pulled from the trust's public dashboard and refreshes regularly.${metric ? ` ${metric.explain}` : ""} The actual time you wait will depend on how urgently you need treatment and how busy the department is when you arrive.`
       : `We do not have a current reading for ${hospital.name}. Try refreshing later, or ring the hospital switchboard for the latest situation.`,
   });
 

@@ -48,7 +48,7 @@ function main() {
   const latest = db.prepare(
     `SELECT MAX(wr.scraped_at) AS t
      FROM wait_readings wr JOIN hospitals h ON h.id = wr.hospital_id
-     WHERE h.slug = ?`
+     WHERE h.slug = ? AND wr.freshness != 'frozen'`
   );
 
   const stale: Stale[] = [];

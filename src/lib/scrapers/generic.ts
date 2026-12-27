@@ -32,6 +32,25 @@ export async function scrapeSource(config: SourceConfig): Promise<{
     }
 
     const body = await response.text();
+
+    // A trust page can keep serving the same figures long after its own feed
+    // stops updating (observed Dec 2026: North Cheshire & Mersey showed
+    // "Wait times last updated: 22 Dec 2026 06:35" for five days). When the
+    // page carries its own stamps and even the newest is older than
+    // SOURCE_STALE_MINUTES, nothing on it is live: record nothing, so its
+    // hospitals fall back to typical waits and the feed-health check notices.
+    // Pages with per-unit stamps (Kent) still pass if any unit is current;
+    // those units are filtered individually by their parser.
+    const stampAges = allSourceTimestampAges(flattenHtml(body));
+    if (stampAges.length > 0 && Math.min(...stampAges) > SOURCE_STALE_MINUTES) {
+      const hours = Math.round(Math.min(...stampAges) / 60);
+      return {
+        success: false,
+        hospitalsUpdated: 0,
+        errors: [`Source says it was last updated ${hours}h ago; not treating its figures as live`],
+      };
+    }
+
     let parsed: ParsedWaitTime[];
 
     switch (config.sourceType) {
@@ -87,6 +106,9 @@ export async function scrapeSource(config: SourceConfig): Promise<{
           errors.push(`${p.hospitalName}: rejected ${rec.reason}`);
           continue;
         }
+        if (rec.frozen) {
+          console.warn(`  ${p.hospitalName}: identical reading for 12h+, marked as stuck (not shown as live)`);
+        }
         // Keep opening hours in sync when the source publishes them
         if (p.openingHours) {
           db.prepare(
@@ -103,6 +125,17 @@ export async function scrapeSource(config: SourceConfig): Promise<{
   }
 
   return { success: errors.length === 0 || hospitalsUpdated > 0, hospitalsUpdated, errors };
+}
+
+/** Visible text of an HTML document, collapsed to single spaces. */
+export function flattenHtml(body: string): string {
+  return body
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
 }
 
 export function parseJson(body: string, config: SourceConfig): ParsedWaitTime[] {
@@ -237,7 +270,7 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
     // days stale while every other unit was current). Skip blocks whose own
     // stamp is older than 6 hours rather than presenting them as live.
     const staleness = parseSourceTimestampAge(sectionEl.text());
-    if (staleness !== null && staleness > 6 * 60) return;
+    if (staleness !== null && staleness > SOURCE_STALE_MINUTES) return;
 
     if (waitMinutes !== null || patientsWaiting !== null) {
       results.push({
@@ -255,42 +288,110 @@ export function parseHtmlTable(body: string, config: SourceConfig): ParsedWaitTi
 }
 
 const MONTHS: Record<string, number> = {
-  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
-  july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
 };
 
-/**
- * Parse a source's own "Last updated: 15:43, Friday 18.09.2026" /
- * "Last updated: 09:27, Sunday, 20 September 2026" stamp and return its age
- * in minutes, or null when no stamp can be parsed (callers must treat null
- * as "unknown, keep the reading").
- */
-export function parseSourceTimestampAge(text: string): number | null {
-  const m = text.match(
-    /Last\s+updated:?\s*(\d{1,2}):(\d{2})[^0-9]*?(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}))/i
-  );
-  if (!m) return null;
-  const hour = parseInt(m[1]);
-  const minute = parseInt(m[2]);
-  let day: number, month: number, year: number;
-  if (m[3]) {
-    day = parseInt(m[3]);
-    month = parseInt(m[4]) - 1;
-    year = parseInt(m[5]);
-  } else {
-    day = parseInt(m[6]);
-    const mo = MONTHS[m[7].toLowerCase()];
-    if (mo === undefined) return null;
-    month = mo;
-    year = parseInt(m[8]);
-  }
-  const stamp = new Date(year, month, day, hour, minute);
-  if (isNaN(stamp.getTime())) return null;
-  const age = (Date.now() - stamp.getTime()) / 60_000;
-  // Timezone slop between the source's clock and ours can make very recent
-  // stamps appear slightly in the future — that just means "fresh".
-  return age < 0 ? 0 : Math.round(age);
+/** Minutes Europe/London is ahead of UTC at the given instant (0 or 60). */
+function londonOffsetMinutes(utcMs: number): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit",
+  }).formatToParts(new Date(utcMs));
+  const get = (t: string) => parseInt(parts.find((p) => p.type === t)!.value);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
+  return Math.round((asUtc - utcMs) / 60_000);
 }
+
+/** Convert a UK wall-clock time to epoch ms (sources publish UK local time). */
+function ukWallClockToMs(year: number, month: number, day: number, hour: number, minute: number): number {
+  const guess = Date.UTC(year, month, day, hour, minute);
+  return guess - londonOffsetMinutes(guess) * 60_000;
+}
+
+function to24h(hour: number, ampm: string | undefined): number {
+  if (!ampm) return hour;
+  const pm = ampm.toLowerCase() === "pm";
+  if (pm && hour < 12) return hour + 12;
+  if (!pm && hour === 12) return 0;
+  return hour;
+}
+
+// Phrases trusts put in front of their data stamp. Both patterns require a
+// clock time, so page-footer dates like "Page last updated: 3 March 2025"
+// (which say nothing about the wait figures) are never matched.
+const STAMP_TRIGGER = String.raw`(?:last\s+updated|correct\s+as\s+(?:of|at))(?:\s+(?:at|on))?:?`;
+// Time first: "Last updated: 15:13 , Sunday, 27 December 2026" (Kent),
+// "Last updated: 3:41PM , Sunday, 27 December 2026" (Plymouth),
+// "correct as of 15:45 on 27th December 2026" (Sandwell, Coventry),
+// "Last updated: 15:43, Friday 18.09.2026".
+const STAMP_TIME_FIRST = new RegExp(
+  STAMP_TRIGGER +
+    String.raw`\s*(\d{1,2})[:.](\d{2})\s*(am|pm)?[^0-9]{0,30}?(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\s+(\d{4}))`,
+  "gi"
+);
+// Date first: "Wait times last updated: 22 Dec 2026 06:35" (North Cheshire),
+// "last updated at 27 December 2026 at 3:35pm" (Torbay),
+// "last updated 27 December 2026 at 15:45" (Cornwall),
+// "Last updated on Sunday, 27 December 2026 15:46" (Shrewsbury).
+const STAMP_DATE_FIRST = new RegExp(
+  STAMP_TRIGGER +
+    String.raw`[^0-9]{0,30}?(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\s+(\d{4})(?:\s*,?\s*at)?\s+(\d{1,2})[:.](\d{2})\s*(am|pm)?`,
+  "gi"
+);
+
+/**
+ * Every "last updated" stamp in a source's text, as ages in minutes, in the
+ * order they appear. Unparseable stamps are skipped.
+ */
+export function allSourceTimestampAges(text: string, now = Date.now()): number[] {
+  const found: { index: number; ms: number }[] = [];
+  for (const m of text.matchAll(STAMP_TIME_FIRST)) {
+    const hour = to24h(parseInt(m[1]), m[3]);
+    const minute = parseInt(m[2]);
+    let day: number, month: number | undefined, year: number;
+    if (m[4]) {
+      day = parseInt(m[4]);
+      month = parseInt(m[5]) - 1;
+      year = parseInt(m[6]);
+    } else {
+      day = parseInt(m[7]);
+      month = MONTHS[m[8].slice(0, 3).toLowerCase()];
+      year = parseInt(m[9]);
+    }
+    if (month === undefined) continue;
+    found.push({ index: m.index ?? 0, ms: ukWallClockToMs(year, month, day, hour, minute) });
+  }
+  for (const m of text.matchAll(STAMP_DATE_FIRST)) {
+    const month = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    if (month === undefined) continue;
+    const hour = to24h(parseInt(m[4]), m[6]);
+    found.push({
+      index: m.index ?? 0,
+      ms: ukWallClockToMs(parseInt(m[3]), month, parseInt(m[1]), hour, parseInt(m[5])),
+    });
+  }
+  return found
+    .filter((f) => !isNaN(f.ms))
+    .sort((a, b) => a.index - b.index)
+    // Clock slop can make a very recent stamp look slightly in the future —
+    // that just means "fresh".
+    .map((f) => Math.max(0, Math.round((now - f.ms) / 60_000)));
+}
+
+/**
+ * Parse the first "last updated" stamp in `text` and return its age in
+ * minutes, or null when no stamp can be parsed (callers must treat null as
+ * "unknown, keep the reading").
+ */
+export function parseSourceTimestampAge(text: string, now = Date.now()): number | null {
+  return allSourceTimestampAges(text, now)[0] ?? null;
+}
+
+/** Older than this, a source's own stamp means its figures are not live. */
+export const SOURCE_STALE_MINUTES = 6 * 60;
 
 function parseWaitNearLabel(text: string): number | null {
   const labelPattern = /(?:wait(?:ing)?\s+(?:time\s+)?to\s+be\s+seen|current\s+(?:longest\s+)?wait|wait\s+time\s+to\s+be\s+seen)[^]*?(\d+)\s*(?:hours?|hrs?|h)\s*[,&]?\s*(\d+)\s*(?:minutes?|mins?|m)/i;
@@ -346,10 +447,19 @@ export function parseHtmlEmbedded(body: string, config: SourceConfig): ParsedWai
   const candidates: EmbeddedCandidate[] = [];
 
   for (const mapping of config.hospitals) {
+    const otherKeys = config.hospitals
+      .filter((h) => h !== mapping)
+      .map((h) => h.siteKey.toLowerCase());
     const sections = $("tr, .department, .site, .hospital, [class*='site'], [class*='hospital'], [class*='panel'], [class*='card'], [class*='monitor']");
     sections.each((_i, el) => {
       const text = $(el).text();
-      if (!text.toLowerCase().includes(mapping.siteKey.toLowerCase())) return;
+      const lower = text.toLowerCase();
+      if (!lower.includes(mapping.siteKey.toLowerCase())) return;
+      // A wrapper that also names another unit holds that unit's figure too.
+      // Without this, a unit whose own panel says "Data unavailable" picked up
+      // its neighbour's wait from the shared container (Runcorn was showing
+      // Warrington's "Over 4 hours").
+      if (otherKeys.some((k) => lower.includes(k))) return;
 
       const { minutes: waitMinutes, band } = parseWaitDetailed(text);
       if (waitMinutes !== null) {

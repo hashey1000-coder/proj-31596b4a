@@ -87,10 +87,9 @@ export default function MethodologyPage() {
             </li>
           </ul>
           <p className="mt-3">
-            Some areas — Northern Ireland in particular — publish neither a live
-            feed nor the statistics needed for a typical estimate at the hospital
-            level. Where that is the case, we show no figure rather than a
-            misleading one.
+            Some departments have neither a live feed nor the statistics needed
+            for a typical estimate. Where that is the case, we show no figure
+            rather than a misleading one.
           </p>
         </section>
 
@@ -109,6 +108,17 @@ export default function MethodologyPage() {
             a feed&apos;s format has changed and needs attention. A reading that
             fails these checks is dropped, not displayed.
           </p>
+          <p className="mt-3">
+            We also check that a feed is actually moving. Where a trust&apos;s page
+            shows its own &ldquo;last updated&rdquo; time and that time is more
+            than six hours old, we don&apos;t treat its figures as live. And if a
+            department reports exactly the same wait and the same number of
+            patients for 12 hours or more, we treat the feed as stuck: real
+            departments don&apos;t hold one exact figure for half a day. In both
+            cases the page shows the typical wait instead, and says why. The
+            &ldquo;Checked&rdquo; time on a hospital page is when we last
+            collected the figure, not when the trust last changed it.
+          </p>
         </section>
 
         <section>
@@ -116,9 +126,9 @@ export default function MethodologyPage() {
             5. Trends and history
           </h2>
           <p className="mt-3">
-            We retain roughly a week of readings for each hospital so we can show
-            short-term trends — the 24-hour and multi-day charts on hospital
-            pages. We do not keep a long-term archive; the site is built to answer
+            We keep about five weeks of readings for each hospital so we can show
+            short-term trends and usual busy times — the 24-hour chart and the
+            time-of-day patterns on hospital pages. We do not keep a long-term archive; the site is built to answer
             &ldquo;how busy is it now, and lately?&rdquo;, not to be a historical
             database.
           </p>
@@ -133,9 +143,13 @@ export default function MethodologyPage() {
             about your visit. Emergency departments see patients in order of
             clinical urgency, not arrival time, so a serious condition is seen
             quickly regardless of the queue, while a minor one may wait longer
-            than the figure shown. Local feeds also measure slightly different
-            things — time to triage, time to be seen, or time in department — so
-            comparisons between nations are indicative rather than exact. Treat
+            than the figure shown. Local feeds also measure different things.
+            Many trusts publish the <em>longest</em> current wait — how long the
+            longest-waiting patient has been there — so many people are seen
+            sooner than that figure. Others publish an average, a median, or the
+            time to triage. Where a trust&apos;s page says what its figure
+            measures, the hospital page labels it that way; comparisons between
+            trusts are indicative rather than exact. Treat
             every figure as a helpful guide, not a guarantee.
           </p>
         </section>

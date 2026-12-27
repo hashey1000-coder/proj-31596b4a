@@ -131,6 +131,9 @@ export async function scrapeNorthernIreland(): Promise<{
             });
             if (rec.inserted) {
               hospitalsUpdated++;
+              if (rec.frozen) {
+                console.warn(`  ${name}: identical reading for 12h+, marked as stuck (not shown as live)`);
+              }
             } else {
               errors.push(`${name}: rejected ${rec.reason}`);
             }

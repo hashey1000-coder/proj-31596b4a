@@ -5,7 +5,15 @@ export interface SourceConfig {
   country: string;
   region: string;
   hospitals: HospitalMapping[];
+  /**
+   * What the published figure measures, set ONLY where the trust's own page
+   * says so (see WAIT_METRICS in src/lib/wait-metric.ts). Leave unset when the
+   * source doesn't define its figure; never guess.
+   */
+  metric?: WaitMetric;
 }
+
+export type WaitMetric = "longest" | "average" | "median" | "triage-average";
 
 export interface HospitalMapping {
   siteKey: string;
@@ -72,6 +80,7 @@ export const SOURCES: SourceConfig[] = [
     name: "North Cumbria Integrated Care NHS Foundation Trust",
     sourceUrl: "https://www.ncic.nhs.uk/waiting/ncic-live-emergencytimes.html",
     sourceType: "html-table",
+    metric: "average", // source wording: "Average waiting to see a clinician (after first assessment)"
     country: "England",
     region: "North West",
     hospitals: [
@@ -85,6 +94,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Kent & Medway UTCs",
     sourceUrl: "https://www.kmhealthandcare.uk/utc-waiting-times",
     sourceType: "html-table",
+    metric: "longest", // source wording: "Longest waiting time"
     country: "England",
     region: "Kent",
     hospitals: [
@@ -110,6 +120,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Shrewsbury and Telford Hospital NHS Trust",
     sourceUrl: "https://sath.chilli-is.co.uk/times",
     sourceType: "generic",
+    metric: "average", // source wording: "Average Wait Times"
     country: "England",
     region: "West Midlands",
     hospitals: [
@@ -121,6 +132,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Milton Keynes University Hospital NHS Foundation Trust",
     sourceUrl: "https://edwaitingtimes.mkuh.nhs.uk/Home/IndexCorp/",
     sourceType: "html-embedded",
+    metric: "triage-average", // source wording: "Average Waiting Time for Initial Assessment (Triage) in the last hour"
     country: "England",
     region: "South East",
     hospitals: [
@@ -131,6 +143,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Wye Valley NHS Trust",
     sourceUrl: "https://www.wyevalley.nhs.uk/waiting-times.aspx",
     sourceType: "html-embedded",
+    metric: "longest", // source wording: "Current longest waiting time to be seen by a doctor in ED"
     country: "England",
     region: "West Midlands",
     hospitals: [
@@ -161,6 +174,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Sandwell and West Birmingham NHS Trust",
     sourceUrl: "https://www.swbh.nhs.uk/patients-visitors/live-ae-wait-times/",
     sourceType: "generic",
+    metric: "longest", // source wording: "the longest length of time a patient will wait for treatment"
     country: "England",
     region: "West Midlands",
     hospitals: [
@@ -187,6 +201,7 @@ export const SOURCES: SourceConfig[] = [
     name: "University Hospitals Plymouth NHS Trust",
     sourceUrl: "https://www.plymouthhospitals.nhs.uk/urgent-waiting-times/",
     sourceType: "generic",
+    metric: "longest", // source wording: "Current longest waiting time to see a practitioner"
     country: "England",
     region: "South West",
     hospitals: [
@@ -201,6 +216,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Torbay and South Devon NHS Foundation Trust",
     sourceUrl: "https://www.torbayandsouthdevon.nhs.uk/services/urgent-and-emergency-care/ed-miu-waiting-times/",
     sourceType: "generic",
+    metric: "longest", // source wording: "Current longest waiting time to be seen"
     country: "England",
     region: "South West",
     hospitals: [
@@ -212,6 +228,7 @@ export const SOURCES: SourceConfig[] = [
     name: "North Cheshire and Mersey NHS Foundation Trust",
     sourceUrl: "https://northcheshireandmersey.nhs.uk/urgent-and-emergency-care-wait-times/",
     sourceType: "html-embedded",
+    metric: "longest", // source wording: "the current maximum waiting time to be seen"
     country: "England",
     region: "North West",
     hospitals: [
@@ -224,6 +241,7 @@ export const SOURCES: SourceConfig[] = [
     name: "Cornwall NHS Trusts",
     sourceUrl: "https://doclibrary-rcht.cornwall.nhs.uk/RoyalCornwallHospitalsTrust/Internet/DocumentsLibrary/MinorInjuryUnit/MIUWaits.aspx",
     sourceType: "generic",
+    metric: "longest", // source wording: "Current longest waiting time to be seen"
     country: "England",
     region: "South West",
     hospitals: [

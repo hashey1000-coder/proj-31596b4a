@@ -86,14 +86,14 @@ export function getAllHospitalsWithWaits(): HospitalWithWait[] {
          INNER JOIN (
            SELECT hospital_id, MAX(scraped_at) as max_time
            FROM wait_readings
-           WHERE scraped_at > datetime('now', '-2 hours')
+           WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
            GROUP BY hospital_id
-         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
        ) r ON h.id = r.hospital_id
        LEFT JOIN (
          SELECT hospital_id, ROUND(AVG(wait_minutes)) as avg_wait
          FROM wait_readings
-         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0
+         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0 AND freshness != 'frozen'
          GROUP BY hospital_id
        ) a ON h.id = a.hospital_id
        ORDER BY h.name`
@@ -117,14 +117,14 @@ export function getHospitalBySlug(slug: string): HospitalWithWait | null {
          INNER JOIN (
            SELECT hospital_id, MAX(scraped_at) as max_time
            FROM wait_readings
-           WHERE scraped_at > datetime('now', '-2 hours')
+           WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
            GROUP BY hospital_id
-         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
        ) r ON h.id = r.hospital_id
        LEFT JOIN (
          SELECT hospital_id, ROUND(AVG(wait_minutes)) as avg_wait
          FROM wait_readings
-         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0
+         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0 AND freshness != 'frozen'
          GROUP BY hospital_id
        ) a ON h.id = a.hospital_id
        WHERE h.slug = ?`
@@ -143,9 +143,26 @@ export function getHospitalReadings(
       `SELECT * FROM wait_readings
        WHERE hospital_id = ?
          AND scraped_at >= datetime('now', ?)
+         AND freshness != 'frozen'
        ORDER BY scraped_at DESC`
     )
     .all(hospitalId, `-${hours} hours`) as WaitReading[];
+}
+
+/**
+ * True when this unit's feed is still answering but its latest reading was
+ * marked stuck (an identical figure repeated for 12h+), so the page can say
+ * why it isn't showing a live wait.
+ */
+export function isFeedFrozen(hospitalId: string): boolean {
+  const row = getDb()
+    .prepare(
+      `SELECT freshness FROM wait_readings
+       WHERE hospital_id = ? AND scraped_at > datetime('now', '-2 hours')
+       ORDER BY scraped_at DESC LIMIT 1`
+    )
+    .get(hospitalId) as { freshness: string } | undefined;
+  return row?.freshness === "frozen";
 }
 
 export function getHospitalsByRegion(region: string): HospitalWithWait[] {
@@ -163,14 +180,14 @@ export function getHospitalsByRegion(region: string): HospitalWithWait[] {
          INNER JOIN (
            SELECT hospital_id, MAX(scraped_at) as max_time
            FROM wait_readings
-           WHERE scraped_at > datetime('now', '-2 hours')
+           WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
            GROUP BY hospital_id
-         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
        ) r ON h.id = r.hospital_id
        LEFT JOIN (
          SELECT hospital_id, ROUND(AVG(wait_minutes)) as avg_wait
          FROM wait_readings
-         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0
+         WHERE wait_minutes IS NOT NULL AND wait_minutes > 0 AND freshness != 'frozen'
          GROUP BY hospital_id
        ) a ON h.id = a.hospital_id
        WHERE h.region = ?
@@ -194,9 +211,9 @@ export function getLongestWaits(limit: number = 3): HospitalWithWait[] {
          INNER JOIN (
            SELECT hospital_id, MAX(scraped_at) as max_time
            FROM wait_readings
-           WHERE scraped_at > datetime('now', '-2 hours')
+           WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
            GROUP BY hospital_id
-         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
        ) r ON h.id = r.hospital_id
        WHERE r.wait_minutes IS NOT NULL
        ORDER BY r.wait_minutes DESC
@@ -224,9 +241,9 @@ export function getShortestWaits(limit: number = 3): HospitalWithWait[] {
          INNER JOIN (
            SELECT hospital_id, MAX(scraped_at) as max_time
            FROM wait_readings
-           WHERE scraped_at > datetime('now', '-2 hours')
+           WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
            GROUP BY hospital_id
-         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+         ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
        ) r ON h.id = r.hospital_id
        WHERE r.wait_minutes IS NOT NULL AND r.wait_minutes > 0
          ${GENERAL_DEPARTMENTS_ONLY}
@@ -261,9 +278,9 @@ export function getNationalStats(): NationalStats {
        INNER JOIN (
          SELECT hospital_id, MAX(scraped_at) as max_time
          FROM wait_readings
-         WHERE scraped_at > datetime('now', '-2 hours')
+         WHERE scraped_at > datetime('now', '-2 hours') AND freshness != 'frozen'
          GROUP BY hospital_id
-       ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time
+       ) latest ON wr.hospital_id = latest.hospital_id AND wr.scraped_at = latest.max_time AND wr.freshness != 'frozen'
      ) r ON h.id = r.hospital_id
      WHERE r.wait_minutes IS NOT NULL AND r.wait_minutes > 0
        ${GENERAL_DEPARTMENTS_ONLY}
@@ -354,6 +371,7 @@ export function getHospitalWaitPatterns(
     .prepare(
       `SELECT wait_minutes, scraped_at FROM wait_readings
        WHERE hospital_id = ? AND wait_minutes IS NOT NULL
+         AND freshness != 'frozen'
          AND scraped_at >= datetime('now', ?)`
     )
     .all(hospitalId, `-${days} days`) as { wait_minutes: number; scraped_at: string }[];

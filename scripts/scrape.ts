@@ -262,6 +262,41 @@ async function main() {
     .run();
   if (clearedHours.changes > 0) console.log(`  Cleared ${clearedHours.changes} transient opening-hours notices`);
 
+  // North Cheshire & Mersey's page froze at "Wait times last updated: 22 Dec
+  // 2026 06:35" and kept serving the same figures; the scraper now refuses
+  // pages whose own stamp is stale, but readings stored before that fix are
+  // still in charts and history. Mark them stuck ('frozen' = ignored by every
+  // page query). Bounded to before the fix deployed, so it never touches
+  // readings from after the feed recovers.
+  const ncmStale = db
+    .prepare(
+      `UPDATE wait_readings SET freshness = 'frozen'
+       WHERE freshness = 'live'
+         AND scraped_at >= '2026-12-22 06:35' AND scraped_at < '2026-12-27 17:00'
+         AND hospital_id IN (SELECT id FROM hospitals WHERE slug IN ('warrington-hospital', 'runcorn-urgent-treatment-centre'))`
+    )
+    .run();
+  // When Runcorn's panel said "Data unavailable" the parser picked up
+  // Warrington's figure from the shared container. Those readings match
+  // Warrington's band in the same scrape run; they were never Runcorn's.
+  const runcornBorrowed = db
+    .prepare(
+      `UPDATE wait_readings SET freshness = 'frozen'
+       WHERE freshness = 'live' AND wait_band IS NOT NULL
+         AND hospital_id = (SELECT id FROM hospitals WHERE slug = 'runcorn-urgent-treatment-centre')
+         AND EXISTS (
+           SELECT 1 FROM wait_readings w
+           WHERE w.hospital_id = (SELECT id FROM hospitals WHERE slug = 'warrington-hospital')
+             AND w.wait_band = wait_readings.wait_band
+             AND w.wait_minutes = wait_readings.wait_minutes
+             AND ABS(julianday(w.scraped_at) - julianday(wait_readings.scraped_at)) < 2.0 / 1440
+         )`
+    )
+    .run();
+  if (ncmStale.changes + runcornBorrowed.changes > 0) {
+    console.log(`  Marked ${ncmStale.changes} stale North Cheshire and ${runcornBorrowed.changes} mis-attributed Runcorn readings as not live`);
+  }
+
   const results = await runAllScrapers();
 
   let totalUpdated = 0;
