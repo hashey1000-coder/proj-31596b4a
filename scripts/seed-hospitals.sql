@@ -9,7 +9,7 @@ INSERT OR IGNORE INTO trusts (id, name, slug, source_url, country) VALUES
   ('t-swbh', 'Sandwell and West Birmingham NHS Trust', 'sandwell-and-west-birmingham-nhs-trust', 'https://www.swbh.nhs.uk/patients-visitors/live-ae-wait-times/', 'England'),
   ('t-sath', 'The Shrewsbury and Telford Hospital NHS Trust', 'the-shrewsbury-and-telford-hospital-nhs-trust', 'https://www.sath.nhs.uk/wards-services/ed-waiting-times/', 'England'),
   ('t-uhmb', 'University Hospitals of Morecambe Bay NHS Foundation Trust', 'university-hospitals-of-morecambe-bay-nhs-foundation-trust', 'https://www.uhmb.nhs.uk/visiting-our-hospitals/emergency-urgent-admissions/live-a-and-e-waiting-times', 'England'),
-  ('t-uhnm', 'University Hospitals of North Midlands NHS Trust', 'university-hospitals-of-north-midlands-nhs-trust', 'http://www.waittimes.uhnm.nhs.uk/', 'England'),
+  ('t-uhnm', 'University Hospitals of North Midlands NHS Trust', 'university-hospitals-of-north-midlands-nhs-trust', 'https://www.uhnm.nhs.uk/hospitals-and-services/accident-and-emergency-ae/', 'England'),
   ('t-glos', 'Gloucestershire Hospitals NHS Foundation Trust', 'gloucestershire-hospitals-nhs-foundation-trust', 'https://www.gloshospitals.nhs.uk/your-visit/urgent-advice-and-care/', 'England'),
   ('t-mkuh', 'Milton Keynes University Hospital NHS Foundation Trust', 'milton-keynes-university-hospital-nhs-foundation-trust', 'https://www.mkuh.nhs.uk/', 'England'),
   ('t-rbft', 'Royal Berkshire NHS Foundation Trust', 'royal-berkshire-nhs-foundation-trust', 'https://www.royalberkshire.nhs.uk/services-and-departments/emergency-department', 'England'),

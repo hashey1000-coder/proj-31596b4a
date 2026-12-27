@@ -125,6 +125,10 @@ export default async function HospitalDetailPage({
   const isLive = hospital.wait_minutes !== null;
   const hasTypical = !isLive && hospital.typical_wait_minutes !== null;
   const tone = isLive ? TONES[severity] : TONES.unknown;
+  // A feed that published within the last week but has nothing current (a
+  // stalled feed, or figures rejected by the plausibility check) is not the
+  // same as a department with no feed at all.
+  const hasRecentFeed = trendReadings.some((r) => r.wait_minutes !== null);
   const trendShown =
     trendReadings.filter((r) => r.wait_minutes !== null).length >= 3;
   const operator = operatorName(hospital.trust_name);
@@ -481,7 +485,9 @@ export default async function HospitalDetailPage({
         {isLive
           ? `The wait shown is the latest figure ${hospital.trust_name} publishes for this department. `
           : hasTypical
-            ? "This department has no live feed, so we show its typical wait from the latest official NHS statistics. "
+            ? hasRecentFeed
+              ? "The live feed for this department hasn't given a usable figure in the last couple of hours, so we show its typical wait from the latest official NHS statistics instead. "
+              : "This department has no live feed, so we show its typical wait from the latest official NHS statistics. "
             : "There is no live or recent wait figure for this department. "}
         Patients are seen in order of urgency, not arrival time, so your own wait may be shorter or longer.{" "}
         <Link href="/methodology" className="font-medium text-[#005EB8] hover:underline">

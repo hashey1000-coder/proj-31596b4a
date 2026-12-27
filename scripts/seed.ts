@@ -70,11 +70,11 @@ const id = () => crypto.randomUUID();
 
 const trusts = [
   { id: id(), name: "NHS Wales (via aeinfo.nhs.wales)", slug: "nhs-wales-via-aeinfo-nhs-wales", sourceUrl: "https://aeinfo.nhs.wales/", country: "Wales" },
-  { id: id(), name: "Barts Health NHS Trust", slug: "barts-health-nhs-trust", sourceUrl: "https://www.bartshealth.nhs.uk/waiting-times-adult/", country: "England" },
+  { id: id(), name: "Barts Health NHS Trust", slug: "barts-health-nhs-trust", sourceUrl: "https://www.bartshealth.nhs.uk/emergency", country: "England" },
   { id: id(), name: "Homerton Healthcare NHS Foundation Trust", slug: "homerton-healthcare-nhs-foundation-trust", sourceUrl: "https://www.homerton.nhs.uk/", country: "England" },
   { id: id(), name: "Central London Community Healthcare NHS Trust", slug: "central-london-community-healthcare-nhs-trust", sourceUrl: "https://clch.nhs.uk/", country: "England" },
   { id: id(), name: "University Hospitals Birmingham NHS Foundation Trust", slug: "university-hospitals-birmingham-nhs-foundation-trust", sourceUrl: "https://www.uhb.nhs.uk/patients-and-visitors/waiting-times.htm", country: "England" },
-  { id: id(), name: "East Kent Hospitals University NHS Foundation Trust", slug: "east-kent-hospitals-university-nhs-foundation-trust", sourceUrl: "https://www.ekhuft.nhs.uk/patients-and-visitors/a-e/", country: "England" },
+  { id: id(), name: "East Kent Hospitals University NHS Foundation Trust", slug: "east-kent-hospitals-university-nhs-foundation-trust", sourceUrl: "https://www.ekhuft.nhs.uk/services/accident-and-emergency/", country: "England" },
   { id: id(), name: "Lewisham and Greenwich NHS Trust", slug: "lewisham-and-greenwich-nhs-trust", sourceUrl: "https://www.lewishamandgreenwich.nhs.uk/", country: "England" },
   { id: id(), name: "Southern Health and Social Care Trust", slug: "southern-health-and-social-care-trust", sourceUrl: "https://www.nidirect.gov.uk/articles/emergency-department-waiting-times", country: "Northern Ireland" },
   { id: id(), name: "University Hospitals Plymouth NHS Trust", slug: "university-hospitals-plymouth-nhs-trust", sourceUrl: "https://www.plymouthhospitals.nhs.uk/", country: "England" },

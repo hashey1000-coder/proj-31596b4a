@@ -43,6 +43,17 @@ async function main() {
   // Trust "Source" links shown on hospital pages. The DB persists across runs,
   // so a changed upstream URL must be corrected here, idempotently.
   const TRUST_LINK_FIXES: { slug: string; name?: string; url: string }[] = [
+    // Dead source links found 27 Dec 2026 (404 / 503); point at each trust's
+    // current A&E page instead.
+    { slug: "barts-health-nhs-trust", url: "https://www.bartshealth.nhs.uk/emergency" },
+    {
+      slug: "east-kent-hospitals-university-nhs-foundation-trust",
+      url: "https://www.ekhuft.nhs.uk/services/accident-and-emergency/",
+    },
+    {
+      slug: "university-hospitals-of-north-midlands-nhs-trust",
+      url: "https://www.uhnm.nhs.uk/hospitals-and-services/accident-and-emergency-ae/",
+    },
     // UHB moved its live waits page (the old URL now redirects to a 404).
     {
       slug: "university-hospitals-birmingham-nhs-foundation-trust",
