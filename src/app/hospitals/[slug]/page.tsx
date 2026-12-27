@@ -20,7 +20,7 @@ import {
 } from "@/lib/utils";
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
-import { waitMetricFor } from "@/lib/wait-metric";
+import { hasLiveFeed, waitMetricFor } from "@/lib/wait-metric";
 import { WaitTrendChart } from "@/components/WaitTrendChart";
 import { WaitPatterns } from "@/components/WaitPatterns";
 import { PageTrust } from "@/components/PageTrust";
@@ -133,7 +133,10 @@ export default async function HospitalDetailPage({
   // Repeating one exact figure for 12h+ gets a reading marked stuck; those
   // are left out of every query, so say so rather than "no live feed".
   const feedFrozen = !isLive && isFeedFrozen(hospital.id);
-  const hasRecentFeed = feedFrozen || trendReadings.some((r) => r.wait_minutes !== null);
+  // A feed we scrape that has nothing current right now (stale page stamp,
+  // error, figures rejected) is not the same as a department with no feed.
+  const hasRecentFeed =
+    feedFrozen || hasLiveFeed(hospital.slug) || trendReadings.some((r) => r.wait_minutes !== null);
   // What this trust's figure measures, only where its own page says.
   const metric = isLive ? waitMetricFor(hospital.slug, hospital.trust_name) : null;
   const trendShown =
@@ -495,9 +498,13 @@ export default async function HospitalDetailPage({
             ? feedFrozen
               ? "The live feed for this department has repeated exactly the same figure for over 12 hours, so it looks stuck. We show its typical wait from the latest official NHS statistics instead. "
               : hasRecentFeed
-              ? "The live feed for this department hasn't given a usable figure in the last couple of hours, so we show its typical wait from the latest official NHS statistics instead. "
+              ? "The live feed for this department hasn't given an up-to-date figure in the last couple of hours, so we show its typical wait from the latest official NHS statistics instead. "
               : "This department has no live feed, so we show its typical wait from the latest official NHS statistics. "
-            : "There is no live or recent wait figure for this department. "}
+            : feedFrozen
+              ? "The live feed for this department has repeated exactly the same figure for over 12 hours, so it looks stuck, and there are no official statistics to estimate a typical wait. "
+              : hasRecentFeed
+                ? "The live feed for this department hasn't given an up-to-date figure in the last couple of hours, and there are no official statistics to estimate a typical wait. "
+                : "There is no live or recent wait figure for this department. "}
         Patients are seen in order of urgency, not arrival time, so your own wait may be shorter or longer.{" "}
         <Link href="/methodology" className="font-medium text-[#005EB8] hover:underline">
           How we get these figures

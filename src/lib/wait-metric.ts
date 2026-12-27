@@ -39,9 +39,23 @@ export const WAIT_METRICS: Record<WaitMetric, MetricCopy> = {
 // Hospital sits under "Royal Cornwall Hospitals NHS Trust" but its live figure
 // comes from the "Cornwall NHS Trusts" page).
 const BY_SLUG = new Map<string, WaitMetric>();
+const LIVE_FEED_SLUGS = new Set<string>();
 for (const s of SOURCES) {
-  if (!s.metric) continue;
-  for (const h of s.hospitals) BY_SLUG.set(h.slug, s.metric);
+  for (const h of s.hospitals) {
+    LIVE_FEED_SLUGS.add(h.slug);
+    if (s.metric) BY_SLUG.set(h.slug, s.metric);
+  }
+}
+
+/**
+ * True when we scrape a live feed for this department (it is mapped in
+ * SOURCES), so a missing figure means the feed isn't giving an up-to-date one
+ * (stale "last updated" stamp, error, or nothing parseable), not that the
+ * trust publishes none. Northern Ireland is discovered dynamically and not
+ * covered here.
+ */
+export function hasLiveFeed(slug: string): boolean {
+  return LIVE_FEED_SLUGS.has(slug);
 }
 
 /** What a department's live figure measures, or null when its source doesn't say. */
