@@ -2,13 +2,14 @@ import { getDb } from "../db";
 import { generateId } from "../utils";
 
 // Absolute plausibility ceiling for a "longest wait to be seen", in minutes.
-// This matches the long-standing guard in the generic scraper: no real figure
-// exceeds ~15h — values above that are trust-dashboard glitches (observed:
-// Derriford 1422 min, Leighton 936 min). Deliberately an ABSOLUTE ceiling, not
-// a relative "sudden jump" guard: a relative guard was tried and removed
-// because it also rejected legitimate crisis-level steps (Midland Met's real
-// 10h16m after a 2h36m reading), freezing a hospital at a stale value.
-export const PLAUSIBLE_MAX_MINUTES = 15 * 60;
+// Raised from 15h to 20h in Dec 2026: Leighton's own dashboard published real
+// crisis-level Majors waits of 15-18h for hours at a time, and the 15h cap
+// threw them away. 20h still rejects the glitch that prompted the guard
+// (Derriford 1422 min, ~23.7h). Deliberately an ABSOLUTE ceiling, not a
+// relative "sudden jump" guard: a relative guard was tried and removed because
+// it also rejected legitimate crisis-level steps (Midland Met's real 10h16m
+// after a 2h36m reading), freezing a hospital at a stale value.
+export const PLAUSIBLE_MAX_MINUTES = 20 * 60;
 const MAX_PLAUSIBLE_PATIENTS = 2000;
 
 export interface ReadingInput {
