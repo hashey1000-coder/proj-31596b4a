@@ -1,0 +1,11 @@
+{
+  "framework": "nextjs",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "www.aewaittimes.uk" }], "destination": "https://aewaittimes.uk/$1", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "aewaittimes.uk" }], "headers": [{ "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }] }
+  ]
+}
