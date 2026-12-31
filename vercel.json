@@ -1,6 +1,7 @@
 {
   "framework": "nextjs",
   "trailingSlash": true,
+  "git": { "deploymentEnabled": false },
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "www.aewaittimes.uk" }], "destination": "https://aewaittimes.uk/$1", "permanent": true }
   ],
