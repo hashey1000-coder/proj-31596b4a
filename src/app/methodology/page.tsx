@@ -56,6 +56,12 @@ export default function MethodologyPage() {
             freshness of any single reading depends on the trust that published
             it.
           </p>
+          <p className="mt-3">
+            If our own updates stall — for example because our web host can&apos;t
+            be reached — pages more than 90 minutes old show an &ldquo;Updates are
+            delayed&rdquo; notice with the time the figures are from, and wait
+            cards say &ldquo;Delayed&rdquo; instead of &ldquo;Live&rdquo;.
+          </p>
         </section>
 
         <section>

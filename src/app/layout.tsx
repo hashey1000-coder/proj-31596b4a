@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AdSlot } from "@/components/AdSlot";
+import { StaleNotice } from "@/components/Staleness";
 import "./globals.css";
 
 // Google Analytics 4 (measurement ID is public). Placed in the root layout so
@@ -58,6 +59,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // When this copy of the site was built (static export), so the header
+  // indicator and the stale-page notice can tell if uploads have stalled.
+  const builtAt = new Date().toISOString();
   return (
     <html lang="en-GB" data-scroll-behavior="smooth" className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans bg-gray-50 text-gray-900">
@@ -108,7 +112,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             gtag('config', '${GA_ID}');
           `}
         </Script>
-        <Header builtAt={new Date().toISOString()} />
+        <Header builtAt={builtAt} />
+        <StaleNotice builtAt={builtAt} />
         <main className="flex-1">{children}</main>
         <AdSlot unit="Aewaittimes_Uk_Bottom_BTF" className="mx-auto w-full max-w-7xl px-4 mt-10" />
         <Footer />

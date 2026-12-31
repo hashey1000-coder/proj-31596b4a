@@ -21,6 +21,7 @@ import {
 import { getHospitalImage, optimizedImageUrl } from "@/lib/hospital-images";
 import { HospitalHistory } from "@/components/HospitalHistory";
 import { hasLiveFeed, waitMetricFor } from "@/lib/wait-metric";
+import { LiveBadge } from "@/components/Staleness";
 import { WaitTrendChart } from "@/components/WaitTrendChart";
 import { WaitPatterns } from "@/components/WaitPatterns";
 import { PageTrust } from "@/components/PageTrust";
@@ -125,6 +126,9 @@ export default async function HospitalDetailPage({
   const isOpen247 = !!hospital.opening_hours?.includes("24");
   const imageUrl = optimizedImageUrl(getHospitalImage(slug) || hospital.image_url);
   const isLive = hospital.wait_minutes !== null;
+  // Build time of this static page; the Live badge turns to "Delayed" in the
+  // visitor's browser if uploads stall and the page grows old.
+  const builtAt = new Date().toISOString();
   const hasTypical = !isLive && hospital.typical_wait_minutes !== null;
   const tone = isLive ? TONES[severity] : TONES.unknown;
   // A feed that published within the last week but has nothing current (a
@@ -377,13 +381,7 @@ export default async function HospitalDetailPage({
                   {isLive ? (metric?.label ?? "Current wait") : hasTypical ? "Typical wait" : "Current wait"}
                 </p>
                 {isLive ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600">
-                    <span className="relative flex h-2 w-2">
-                      <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${tone.dot}`} />
-                      <span className={`relative inline-flex h-2 w-2 rounded-full ${tone.dot}`} />
-                    </span>
-                    Live
-                  </span>
+                  <LiveBadge builtAt={builtAt} dotClass={tone.dot} />
                 ) : (
                   <span className="text-xs font-medium text-gray-500">Not live</span>
                 )}
